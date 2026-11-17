@@ -1,0 +1,6 @@
+.DS_Store
+.venv/
+/work/
+tools/audiobook_studio/data/cache/
+__pycache__/
+*.pyc
