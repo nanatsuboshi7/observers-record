@@ -1,0 +1,27 @@
+{
+  "narration": {
+    "engine": "edge-tts",
+    "voice": "ja-JP-NanamiNeural",
+    "speed": 1.0
+  },
+  "dialogue": {
+    "engine": "edge-tts",
+    "voice": "ja-JP-KeitaNeural",
+    "speed": 1.0
+  },
+  "dialogue_sub": {
+    "engine": "edge-tts",
+    "voice": "en-US-AndrewMultilingualNeural",
+    "speed": 1.0
+  },
+  "ai_quote": {
+    "engine": "edge-tts",
+    "voice": "en-US-AvaMultilingualNeural",
+    "speed": 1.0
+  },
+  "code": {
+    "engine": "edge-tts",
+    "voice": "en-US-AvaMultilingualNeural",
+    "speed": 1.05
+  }
+}

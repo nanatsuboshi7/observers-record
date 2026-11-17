@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>観察者の記録 - Audiobook Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #18181b; }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #52525b; }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen flex flex-col font-sans">
+
+  <!-- ヘッダー -->
+  <header class="bg-zinc-900 border-b border-zinc-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center font-bold text-white shadow-lg">
+          🎙️
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-zinc-100 tracking-wide">観察者の記録 <span class="text-emerald-400 text-xs font-normal ml-1">Audiobook Studio</span></h1>
+          <p class="text-xs text-zinc-400">オムニバス短編集 オーサリングスタジオ</p>
+        </div>
+      </div>
+
+      <!-- 操作コントロール -->
+      <div class="flex items-center flex-wrap gap-2 sm:gap-3 text-xs">
+        <!-- 章・エピソード選択 -->
+        <div class="flex items-center bg-zinc-800 rounded-md border border-zinc-700 px-2.5 py-1.5">
+          <label class="text-zinc-400 mr-2 font-medium">章・節:</label>
+          <select id="episodeSelect" class="bg-transparent text-zinc-200 outline-none cursor-pointer max-w-[280px] sm:max-w-xs truncate">
+            <option value="">読み込み中...</option>
+          </select>
+        </div>
+
+        <!-- TTSエンジン設定 -->
+        <div class="flex items-center bg-zinc-800 rounded-md border border-zinc-700 px-2.5 py-1.5">
+          <label class="text-zinc-400 mr-2 font-medium">TTS:</label>
+          <select id="engineSelect" class="bg-transparent text-zinc-200 outline-none cursor-pointer mr-2">
+            <option value="edge-tts" selected>Edge-TTS</option>
+            <option value="voicevox">VOICEVOX</option>
+            <option value="coeiroink">COEIROINK</option>
+          </select>
+          <select id="voiceSelect" class="bg-transparent text-zinc-200 outline-none cursor-pointer border-l border-zinc-700 pl-2">
+            <option value="">話者を取得中...</option>
+          </select>
+        </div>
+
+        <!-- 話速 -->
+        <div class="flex items-center bg-zinc-800 rounded-md border border-zinc-700 px-2.5 py-1.5">
+          <span class="text-zinc-400 mr-1.5 font-medium">速度:</span>
+          <span id="speedValue" class="text-zinc-200 w-8 text-right font-mono mr-1">1.0x</span>
+          <input type="range" id="speedInput" min="0.8" max="1.4" step="0.05" value="1.0" class="w-16 accent-emerald-500 cursor-pointer">
+        </div>
+
+        <!-- ボイス設定ボタン -->
+        <button id="openVoicePresetsBtn" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 px-3 py-1.5 rounded-md font-medium transition flex items-center gap-1.5" title="区分ごとのデフォルトボイス設定">
+          🎙️ ボイス設定
+        </button>
+
+        <!-- 辞書ボタン -->
+        <button id="openDictBtn" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 px-3 py-1.5 rounded-md font-medium transition flex items-center gap-1.5">
+          📖 辞書 (<span id="dictCount">0</span>)
+        </button>
+
+        <!-- 一括生成ボタン -->
+        <button id="synthAllBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-3.5 py-1.5 rounded-md transition shadow flex items-center gap-1.5">
+          ⚡ 未生成・変更を一括作成
+        </button>
+
+        <!-- エクスポートボタン -->
+        <button id="exportBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-3.5 py-1.5 rounded-md transition shadow flex items-center gap-1.5">
+          📦 配布データ出力
+        </button>
+
+        <!-- リーダーでプレビューボタン -->
+        <button id="openReaderBtn" class="bg-zinc-800 hover:bg-zinc-700 text-emerald-400 font-medium px-3 py-1.5 rounded-md transition border border-emerald-500/40 shadow flex items-center gap-1.5" title="出力済みデータをKindle風リーダーで試聴">
+          📱 読者ビュー
+        </button>
+      </div>
+    </div>
+
+    <!-- 進捗バー（生成中のみ表示） -->
+    <div id="progressBarContainer" class="hidden w-full bg-zinc-800 h-1.5 overflow-hidden">
+      <div id="progressBar" class="bg-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full flex flex-col gap-4">
+    <!-- ステータスバー -->
+    <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 px-4 py-2.5 rounded-lg text-xs">
+      <div class="flex items-center gap-3">
+        <span class="font-bold text-zinc-300" id="currentEpisodeTitle">選択中: -</span>
+        <span class="text-zinc-500">|</span>
+        <span class="text-zinc-400" id="blockStats">段落: 0件</span>
+        <button id="clearEpisodeAudioBtn" class="text-zinc-500 hover:text-red-400 text-[11px] underline ml-2 transition">
+          この章の音声を全クリア
+        </button>
+      </div>
+      <div class="text-zinc-400 text-right flex items-center gap-3">
+        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> 生成済</span>
+        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span> 要再生成(テキスト更新)</span>
+        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-zinc-600 inline-block"></span> 未生成</span>
+      </div>
+    </div>
+
+    <!-- 段落一覧テーブル -->
+    <div class="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg overflow-hidden shadow">
+      <div class="overflow-x-auto max-h-[calc(100vh-220px)] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-zinc-800/80 text-zinc-400 uppercase text-[10px] tracking-wider sticky top-0 z-10 backdrop-blur">
+            <tr>
+              <th class="py-2.5 px-3 w-12 text-center">#</th>
+              <th class="py-2.5 px-3 w-16 text-center">区分</th>
+              <th class="py-2.5 px-4">本文（音声合成用テキスト）</th>
+              <th class="py-2.5 px-3 w-40 text-center">ステータス</th>
+              <th class="py-2.5 px-3 w-44 text-center">操作</th>
+            </tr>
+          </thead>
+          <tbody id="blockTableBody" class="divide-y divide-zinc-800/60 font-sans">
+            <tr>
+              <td colspan="5" class="py-12 text-center text-zinc-500">
+                エピソードを読み込んでいます...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- 辞書モーダル -->
+  <div id="dictModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-xl max-w-2xl w-full p-6 shadow-2xl flex flex-col gap-4 max-h-[85vh]">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <h3 class="font-bold text-base text-zinc-100 flex items-center gap-2">
+          📖 読み間違い・固有名詞辞書
+        </h3>
+        <button id="closeDictModal" class="text-zinc-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <!-- 新規単語登録 -->
+      <form id="addWordForm" class="flex gap-2 bg-zinc-800/50 p-3 rounded-lg border border-zinc-700/60">
+        <input type="text" id="dictWordInput" placeholder="表記 (例: 一日中, 観察者)" required
+          class="flex-1 bg-zinc-900 border border-zinc-700 rounded px-3 py-1.5 text-xs text-zinc-200 outline-none focus:border-emerald-500">
+        <input type="text" id="dictReadingInput" placeholder="読み (例: いちにちじゅう, かんさつしゃ)" required
+          class="flex-1 bg-zinc-900 border border-zinc-700 rounded px-3 py-1.5 text-xs text-zinc-200 outline-none focus:border-emerald-500">
+        <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-4 py-1.5 rounded text-xs transition">
+          追加
+        </button>
+      </form>
+
+      <!-- 辞書一覧 -->
+      <div class="flex-1 overflow-y-auto max-h-80 border border-zinc-800 rounded-lg">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-zinc-800 text-zinc-400 sticky top-0">
+            <tr>
+              <th class="py-2 px-3">原文の表記</th>
+              <th class="py-2 px-3">読み（置換後）</th>
+              <th class="py-2 px-3 w-28 text-center">該当再生成</th>
+              <th class="py-2 px-3 w-16 text-center">削除</th>
+            </tr>
+          </thead>
+          <tbody id="dictTableBody" class="divide-y divide-zinc-800">
+            <!-- JSで動的生成 -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex justify-between items-center text-xs text-zinc-400 pt-2 border-t border-zinc-800">
+        <span class="text-emerald-400">※登録・削除すると、即座に現在のテキストに自動反映されます</span>
+        <button id="doneDictBtn" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-4 py-1.5 rounded transition">
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- クイック辞書追加ポップアップ（テキスト選択時） -->
+  <div id="quickDictPopup" class="hidden absolute z-50 bg-zinc-800 border border-zinc-700 shadow-xl rounded-md p-1.5 flex gap-1 items-center">
+    <button id="quickAddBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-medium px-2.5 py-1 rounded transition shadow">
+      📖 「<span id="selectedWordPreview"></span>」を辞書に登録
+    </button>
+  </div>
+
+  <!-- エクスポート完了通知モーダル -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-emerald-500/40 rounded-xl max-w-md w-full p-6 shadow-2xl flex flex-col gap-4 text-center">
+      <div class="w-12 h-12 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center mx-auto text-2xl">
+        ✓
+      </div>
+      <h3 class="font-bold text-lg text-zinc-100">配布用データの出力が完了しました</h3>
+      <p class="text-xs text-zinc-400 leading-relaxed" id="exportModalDesc">
+        結合音声ファイルと同期JSONを <code class="text-emerald-400">dist/audiobook/</code> に書き出しました。
+      </p>
+      <div class="bg-zinc-800/80 p-3 rounded text-left text-xs text-zinc-300 font-mono space-y-1" id="exportModalDetails">
+      </div>
+      <button id="closeExportModal" class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2 rounded text-xs transition mt-2">
+        OK
+      </button>
+    </div>
+  </div>
+
+  <!-- 区分別ボイス設定モーダル -->
+  <div id="voicePresetsModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-xl max-w-3xl w-full p-6 shadow-2xl flex flex-col gap-4 max-h-[88vh]">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <div>
+          <h3 class="font-bold text-base text-zinc-100 flex items-center gap-2">
+            🎙️ 文章区分ごとのデフォルトボイス設定
+          </h3>
+          <p class="text-[11px] text-zinc-400 mt-0.5">
+            一括生成時に各区分へ自動適用されます。段落をクリックするとヘッダーの選択もこのルールに連動します。
+          </p>
+        </div>
+        <button id="closeVoicePresetsModal" class="text-zinc-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <div id="voicePresetsList" class="flex-1 overflow-y-auto space-y-3 pr-1">
+        <!-- JSで動的生成 -->
+      </div>
+
+      <div class="flex justify-end items-center gap-2 pt-3 border-t border-zinc-800">
+        <button id="cancelVoicePresetsBtn" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-4 py-1.5 rounded text-xs transition">
+          キャンセル
+        </button>
+        <button id="saveVoicePresetsBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-5 py-1.5 rounded text-xs transition shadow">
+          設定を保存
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- オーディオプレイヤー（単一インスタンス管理） -->
+  <audio id="globalAudioPlayer" class="hidden"></audio>
+
+  <script>
+    // 状態管理
+    let chapters = [];
+    let currentChapterId = "";
+    let currentChapterData = null;
+    let dictionary = {};
+    let voicePresets = {};
+    let speakers = [];
+    let speakersCacheByEngine = {};
+    let currentPlayingId = null;
+    let selectedBlockId = null;
+
+    const CATEGORY_META = [
+      { key: "narration", label: "ナレーション・見出し", desc: "H1〜H4、地の文" },
+      { key: "dialogue", label: "セリフ男性（主人公）", desc: "「...」で囲まれた会話文" },
+      { key: "dialogue_sub", label: "セリフ男性（主人公以外）", desc: "サブ男性ボイス（手動切替用）" },
+      { key: "ai_quote", label: "セリフ女性・枠線", desc: "『...』で囲まれた会話・枠線" },
+      { key: "code", label: "コード・ログ", desc: "``` で囲まれたブロック（英語含む）" }
+    ];
+
+    const audioPlayer = document.getElementById("globalAudioPlayer");
+
+    async function init() {
+      setupEventListeners();
+      // チャプター一覧を最優先で即座に読み込む（独立並行処理）
+      loadChapters();
+      loadDictionary();
+      loadVoicePresets();
+      loadSpeakers();
+    }
+
+    function setupEventListeners() {
+      document.getElementById("episodeSelect").addEventListener("change", (e) => {
+        if (e.target.value) loadChapter(e.target.value);
+      });
+
+      document.getElementById("engineSelect").addEventListener("change", async () => {
+        await loadSpeakers();
+      });
+
+      const speedInput = document.getElementById("speedInput");
+      const speedValue = document.getElementById("speedValue");
+      speedInput.addEventListener("input", (e) => {
+        speedValue.textContent = `${parseFloat(e.target.value).toFixed(2)}x`;
+      });
+
+      // ボイス設定モーダル開閉
+      document.getElementById("openVoicePresetsBtn").addEventListener("click", openVoicePresetsModal);
+      document.getElementById("closeVoicePresetsModal").addEventListener("click", () => {
+        document.getElementById("voicePresetsModal").classList.add("hidden");
+      });
+      document.getElementById("cancelVoicePresetsBtn").addEventListener("click", () => {
+        document.getElementById("voicePresetsModal").classList.add("hidden");
+      });
+      document.getElementById("saveVoicePresetsBtn").addEventListener("click", saveVoicePresetsFromModal);
+
+      // 辞書モーダル開閉
+      document.getElementById("openDictBtn").addEventListener("click", () => {
+        renderDictTable();
+        document.getElementById("dictModal").classList.remove("hidden");
+      });
+      document.getElementById("closeDictModal").addEventListener("click", () => {
+        document.getElementById("dictModal").classList.add("hidden");
+      });
+      document.getElementById("doneDictBtn").addEventListener("click", () => {
+        document.getElementById("dictModal").classList.add("hidden");
+      });
+
+      // 辞書追加フォーム
+      document.getElementById("addWordForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const word = document.getElementById("dictWordInput").value.trim();
+        const reading = document.getElementById("dictReadingInput").value.trim();
+        if (word && reading) {
+          await addDictionaryWord(word, reading);
+          document.getElementById("dictWordInput").value = "";
+          document.getElementById("dictReadingInput").value = "";
+          renderDictTable();
+        }
+      });
+
+      // 一括生成
+      document.getElementById("synthAllBtn").addEventListener("click", handleSynthesizeAll);
+
+      // エクスポート
+      document.getElementById("exportBtn").addEventListener("click", handleExport);
+      document.getElementById("closeExportModal").addEventListener("click", () => {
+        document.getElementById("exportModal").classList.add("hidden");
+      });
+
+      // リーダーを開く
+      document.getElementById("openReaderBtn").addEventListener("click", () => {
+        window.open(`/reader/index.html?v=${Date.now()}`, "_blank");
+      });
+
+      // 章全体の音声クリア
+      document.getElementById("clearEpisodeAudioBtn").addEventListener("click", async () => {
+        if (!currentChapterId) return;
+        if (!confirm(`「${currentChapterId}」の生成済み音声をすべて削除して未生成に戻しますか？\n（辞書設定やテキスト編集内容は保持されます）`)) return;
+        try {
+          await fetch("/api/audio/clear_chapter", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chapter_id: currentChapterId })
+          });
+          await loadChapter(currentChapterId);
+        } catch (err) {
+          alert("全音声のクリアに失敗しました");
+        }
+      });
+      document.getElementById("closeExportModal").addEventListener("click", () => {
+        document.getElementById("exportModal").classList.add("hidden");
+      });
+
+      // オーディオ制御
+      audioPlayer.addEventListener("ended", () => updatePlayingUI(null));
+      audioPlayer.addEventListener("pause", () => updatePlayingUI(null));
+
+      // テキスト選択時のクイック登録
+      document.addEventListener("selectionchange", handleTextSelection);
+    }
+
+    // チャプター一覧読み込み
+    async function loadChapters() {
+      const select = document.getElementById("episodeSelect");
+      try {
+        const res = await fetch("/api/chapters");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const contentType = res.headers.get("content-type") || "";
+        if (!contentType.includes("application/json")) {
+          throw new Error("サーバーが古いバージョンのまま稼働している可能性があります。サーバーを再起動してください。");
+        }
+        chapters = await res.json();
+        select.innerHTML = "";
+        chapters.forEach(ch => {
+          const opt = document.createElement("option");
+          opt.value = ch.id;
+          opt.textContent = `${ch.display_title} (${ch.blocks_count}段落)`;
+          select.appendChild(opt);
+        });
+        if (chapters.length > 0) {
+          select.value = chapters[0].id;
+          await loadChapter(chapters[0].id);
+        } else {
+          select.innerHTML = "<option value=''>章が見つかりません</option>";
+        }
+      } catch (err) {
+        console.error("チャプター一覧取得失敗:", err);
+        select.innerHTML = "<option value=''>読み込み失敗</option>";
+        document.getElementById("blockTableBody").innerHTML = `
+          <tr>
+            <td colspan="5" class="py-12 text-center text-amber-400">
+              <div class="font-bold text-sm mb-1">⚠️ サーバーとの接続に失敗しました</div>
+              <div class="text-xs text-zinc-400 mb-3">${escapeHtml(err.message)}</div>
+              <div class="text-xs bg-zinc-800 p-3 rounded max-w-md mx-auto text-left text-zinc-300 font-mono">
+                1. ターミナルで古いプロセスを停止:<br>
+                &nbsp;&nbsp;<code class="text-emerald-400">lsof -ti :8000 | xargs kill -9</code><br><br>
+                2. サーバーを再起動:<br>
+                &nbsp;&nbsp;<code class="text-emerald-400">./.venv/bin/python run_studio.py</code>
+              </div>
+              <div class="mt-4">
+                <button onclick="loadChapters()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded text-xs transition">再試行</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    // 特定チャプターの読み込み
+    async function loadChapter(chapterId) {
+      currentChapterId = chapterId;
+      try {
+        const res = await fetch(`/api/chapters/${chapterId}`);
+        currentChapterData = await res.json();
+        document.getElementById("currentEpisodeTitle").innerHTML = `
+          <span>選択中: <strong>${escapeHtml(currentChapterData.title)}</strong></span>
+          ${currentChapterData.illustration ? `<span class="ml-2 px-1.5 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800 text-[10px]">📷 挿絵あり</span>` : ""}
+        `;
+        renderBlocks();
+      } catch (err) {
+        console.error("チャプター詳細取得失敗:", err);
+      }
+    }
+
+    // 辞書取得
+    async function loadDictionary() {
+      try {
+        const res = await fetch("/api/dictionary");
+        dictionary = await res.json();
+        updateDictBadge();
+      } catch (err) {
+        console.error("辞書取得失敗:", err);
+      }
+    }
+
+    function updateDictBadge() {
+      document.getElementById("dictCount").textContent = Object.keys(dictionary).length;
+    }
+
+    // 区分別ボイス設定取得
+    async function loadVoicePresets() {
+      try {
+        const res = await fetch("/api/voice_presets");
+        voicePresets = await res.json();
+      } catch (err) {
+        console.error("ボイス設定取得失敗:", err);
+      }
+    }
+
+    async function fetchSpeakersForEngine(engine) {
+      if (speakersCacheByEngine[engine]) {
+        return speakersCacheByEngine[engine];
+      }
+      const res = await fetch(`/api/tts/speakers?engine=${engine}`);
+      let list = await res.json();
+      if (engine === "edge-tts" && Array.isArray(list)) {
+        const extraEdgeVoices = [
+          { id: "en-US-AvaMultilingualNeural", name: "Ava (英語/多言語・女性・クリアな発音)" },
+          { id: "en-US-AndrewMultilingualNeural", name: "Andrew (英語/多言語・男性・落ち着いた声)" },
+          { id: "en-US-AriaNeural", name: "Aria (米国英語・女性・システム/アナウンス調)" },
+          { id: "en-US-GuyNeural", name: "Guy (米国英語・男性・ナレーション調)" },
+          { id: "en-GB-SoniaNeural", name: "Sonia (英国英語・女性・知的なシステム調)" },
+          { id: "en-GB-RyanNeural", name: "Ryan (英国英語・男性・重厚な語り)" }
+        ];
+        const existingIds = new Set(list.map(s => s.id));
+        extraEdgeVoices.forEach(v => {
+          if (!existingIds.has(v.id)) list.push(v);
+        });
+      }
+      if (Array.isArray(list)) {
+        speakersCacheByEngine[engine] = list;
+      }
+      return Array.isArray(list) ? list : [];
+    }
+
+    // 話者一覧取得
+    async function loadSpeakers(targetVoice = null) {
+      const engine = document.getElementById("engineSelect").value;
+      const voiceSelect = document.getElementById("voiceSelect");
+      if (!speakersCacheByEngine[engine]) {
+        voiceSelect.innerHTML = "<option>話者を取得中...</option>";
+      }
+      try {
+        speakers = await fetchSpeakersForEngine(engine);
+        voiceSelect.innerHTML = "";
+        if (speakers.length > 0) {
+          speakers.forEach(sp => {
+            const opt = document.createElement("option");
+            opt.value = sp.id;
+            opt.textContent = sp.name;
+            voiceSelect.appendChild(opt);
+          });
+          if (targetVoice && speakers.some(sp => sp.id === targetVoice)) {
+            voiceSelect.value = targetVoice;
+          }
+        } else {
+          voiceSelect.innerHTML = "<option value='default'>話者が見つかりません</option>";
+        }
+      } catch (err) {
+        console.error("話者取得失敗:", err);
+        voiceSelect.innerHTML = "<option value='default'>接続エラー</option>";
+      }
+    }
+
+    // ブロック一覧のレンダリング
+    function renderBlocks() {
+      if (!currentChapterData) return;
+      const tbody = document.getElementById("blockTableBody");
+      tbody.innerHTML = "";
+
+      let readyCount = 0;
+      let outdatedCount = 0;
+      const blocks = currentChapterData.blocks;
+
+      blocks.forEach((b, idx) => {
+        if (b.status === "ready") readyCount++;
+        if (b.status === "outdated") outdatedCount++;
+
+        const tr = document.createElement("tr");
+        tr.id = `row_${b.id}`;
+        tr.className = `hover:bg-zinc-800/40 transition group cursor-pointer ${selectedBlockId === b.id ? "bg-indigo-950/30 ring-1 ring-inset ring-indigo-500/50" : ""}`;
+        tr.addEventListener("click", (e) => {
+          if (e.target.closest("button, textarea, input, select")) return;
+          selectBlock(b.id);
+        });
+
+        let typeBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-zinc-800 text-zinc-400">地の文</span>`;
+        let textStyle = "text-zinc-200";
+        const rawTrimmed = (b.raw_text || "").trim();
+        const isLegacyCodeFence = rawTrimmed.startsWith("```") && rawTrimmed.endsWith("```");
+        const isPre = b.type === "pre" || b.type === "code" || isLegacyCodeFence;
+        const cleanRawForCheck = rawTrimmed.replace(/^```\w*\s*\n?/, "").replace(/\n?```\s*$/, "").trim();
+        const isEnglish = cleanRawForCheck.length > 0 && !/[\u3040-\u309f\u30a0-\u30ff\u4e00-\u9fff]/.test(cleanRawForCheck);
+        const isDialogue = rawTrimmed.startsWith("「") && rawTrimmed.endsWith("」");
+        const isQuoteBox = rawTrimmed.startsWith("『") && (rawTrimmed.endsWith("』") || rawTrimmed.includes("』――"));
+        const isLogDialogue = /^\[(User|Agent|Remote Party)[^\]]*\]:/.test(cleanRawForCheck);
+
+        // 英語のみの段落は、再起動前のサーバーがカタカナ辞書置換していた場合でも英語原文を優先保持
+        if (isEnglish && !b.is_overridden) {
+          b.tts_text = cleanRawForCheck;
+        }
+        // 対話ログ ([User...]: 等) の話者ラベルは読み上げテキストから自動除去
+        if (isLogDialogue && !b.is_overridden) {
+          b.tts_text = (b.tts_text || "").replace(/^```\w*\s*\n?/, "").replace(/\n?```\s*$/, "").replace(/^\[(User|Agent|Remote Party)[^\]]*\]:\s*/, "").trim();
+        }
+
+        if (b.type === "h1") {
+          typeBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">H1</span>`;
+          textStyle = "font-bold text-emerald-200 text-base";
+        } else if (b.type === "h2") {
+          typeBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-900/60 text-amber-300 border border-amber-700/50">H2</span>`;
+          textStyle = "font-bold text-amber-200 text-sm";
+        } else if (b.type === "h3") {
+          typeBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-900/60 text-sky-300 border border-sky-700/50">H3</span>`;
+          textStyle = "font-semibold text-sky-100 text-sm";
+        } else if (b.type === "h4") {
+          typeBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-900/60 text-indigo-300 border border-indigo-700/50">H4</span>`;
+          textStyle = "font-semibold text-indigo-200";
+        } else if (isEnglish) {
+          typeBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-950 text-blue-300 border border-blue-700/50">🌐 英語</span>`;
+        } else if (isLogDialogue) {
+          typeBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-950 text-teal-300 border border-teal-700/50">💬 対話</span>`;
+        } else if (isPre) {
+          typeBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-700/50">PRE</span>`;
+        } else if (isDialogue) {
+          typeBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-950/80 text-teal-300 border border-teal-700/50">💬 セリフ</span>`;
+          textStyle = "text-teal-100";
+        } else if (isQuoteBox) {
+          typeBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-950/80 text-purple-300 border border-purple-700/50">🤖 AI/枠</span>`;
+          textStyle = "text-purple-100";
+        }
+
+        const displayTtsText = isPre
+          ? (b.tts_text || "").replace(/^```\w*\s*\n?/, "").replace(/\n?```\s*$/, "")
+          : b.tts_text;
+
+        const textViewHtml = isPre
+          ? `<pre class="font-mono text-xs bg-zinc-950/90 border border-zinc-800 rounded-lg p-3 whitespace-pre-wrap text-emerald-300/90 leading-relaxed select-text">${escapeHtml(displayTtsText)}</pre>`
+          : `<div class="${textStyle} leading-relaxed select-text font-normal">${escapeHtml(displayTtsText)}</div>`;
+
+        const presetVoice = voicePresets[b.category]?.voice || b.voice || "";
+        const assignedVoiceLabel = (b.has_custom_voice ? b.voice : presetVoice).replace(/^ja-JP-|^en-US-|^en-GB-|Neural$/g, "");
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 text-center text-zinc-500 font-mono text-[11px] align-top">${idx + 1}</td>
+          <td class="py-2.5 px-3 text-center align-top">
+            <div class="flex flex-col items-center gap-1">
+              ${typeBadge}
+              <span class="text-[9px] text-zinc-500 font-mono truncate max-w-[68px]" title="${escapeHtml(b.has_custom_voice ? b.voice : presetVoice)}">${escapeHtml(assignedVoiceLabel)}</span>
+            </div>
+          </td>
+          <td class="py-2.5 px-4 align-top">
+            <!-- テキスト表示エリア -->
+            <div id="text_view_${b.id}">
+              ${textViewHtml}
+              <!-- 原文と差分がある場合の補足表示 -->
+              ${b.raw_text !== b.tts_text ? `
+                <div class="mt-1 text-[11px] text-zinc-400 flex flex-wrap items-center gap-1.5">
+                  <span class="text-zinc-500">原文:</span>
+                  <span class="text-zinc-400 ${isPre ? 'whitespace-pre-wrap font-mono' : ''}">${escapeHtml(b.raw_text)}</span>
+                  ${b.is_overridden ? `<span class="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 text-[10px] border border-amber-500/30">個別編集</span>` : `<span class="px-1.5 py-0.2 rounded bg-zinc-800 text-zinc-400 text-[10px]">辞書適用</span>`}
+                </div>
+              ` : ""}
+            </div>
+
+            <!-- インライン編集エリア（初期非表示） -->
+            <div id="text_edit_${b.id}" class="hidden mt-1 flex flex-col gap-1.5">
+              <textarea id="input_${b.id}" class="w-full bg-zinc-950 border border-emerald-500/70 rounded p-2 text-xs text-zinc-100 outline-none ${isPre ? 'font-mono' : ''}" rows="${isPre ? 5 : 2}">${escapeHtml(b.tts_text)}</textarea>
+              <div class="flex items-center gap-2">
+                <button onclick="saveInlineEdit('${b.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded text-[11px] font-medium transition">
+                  保存
+                </button>
+                <button onclick="cancelInlineEdit('${b.id}')" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1 rounded text-[11px] transition">
+                  キャンセル
+                </button>
+              </div>
+            </div>
+          </td>
+          <td class="py-2.5 px-3 text-center align-top" id="status_${b.id}">
+            ${renderStatusBadge(b)}
+          </td>
+          <td class="py-2.5 px-3 text-center align-top">
+            <div class="flex items-center justify-center gap-1.5">
+              <!-- 再生ボタン -->
+              <button onclick="playBlockAudio('${b.id}')" id="playBtn_${b.id}" title="${b.audio_file ? '音声を再生' : '未生成'}"
+                class="${b.audio_file ? 'bg-zinc-800 hover:bg-zinc-700 text-emerald-400' : 'opacity-40 cursor-not-allowed bg-zinc-800 text-zinc-500'} p-1.5 rounded transition">
+                ▶
+              </button>
+              <!-- 再生成ボタン -->
+              <button onclick="synthesizeSingleBlock('${b.id}')" title="この段落の音声を生成/再生成"
+                class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 p-1.5 rounded transition">
+                ⚡
+              </button>
+              <!-- 編集ボタン -->
+              <button onclick="showInlineEdit('${b.id}')" title="読み上げテキストを個別編集"
+                class="bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 p-1.5 rounded transition">
+                ✏️
+              </button>
+              <!-- リセットボタン -->
+              ${b.is_overridden ? `
+                <button onclick="resetInlineEdit('${b.id}')" title="個別編集を取り消して辞書適用テキストに戻す"
+                  class="bg-amber-900/40 hover:bg-amber-800/60 text-amber-300 p-1.5 rounded transition border border-amber-700/40">
+                  ↩
+                </button>
+              ` : ""}
+              <!-- 音声クリアボタン -->
+              ${b.audio_file ? `
+                <button onclick="clearSingleAudio('${b.id}')" title="生成済み音声を削除して未生成に戻す"
+                  class="bg-zinc-800 hover:bg-red-950 hover:text-red-400 text-zinc-500 p-1.5 rounded transition">
+                  🗑
+                </button>
+              ` : ""}
+            </div>
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("blockStats").textContent = 
+        `段落: ${blocks.length}件 (生成済: ${readyCount} / 要再生成: ${outdatedCount} / 未生成: ${blocks.length - readyCount - outdatedCount})`;
+
+      // 一括作成ボタンのラベルを動的に更新
+      const targetCount = (blocks.length - readyCount);
+      const synthBtn = document.getElementById("synthAllBtn");
+      if (targetCount > 0) {
+        synthBtn.textContent = `⚡ 未生成・変更を作成 (${targetCount}件)`;
+        synthBtn.className = "bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-3.5 py-1.5 rounded-md transition shadow flex items-center gap-1.5";
+      } else {
+        synthBtn.textContent = `🔄 全段落を再生成 (${blocks.length}件)`;
+        synthBtn.className = "bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-medium px-3.5 py-1.5 rounded-md transition border border-zinc-700 flex items-center gap-1.5";
+      }
+    }
+
+    function renderStatusBadge(block) {
+      if (block.status === "ready") {
+        const sec = (block.duration_ms / 1000).toFixed(1);
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-950 text-emerald-400 border border-emerald-800/60 font-mono">
+          ✓ ${sec}s
+        </span>`;
+      } else if (block.status === "outdated") {
+        const sec = (block.duration_ms / 1000).toFixed(1);
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-950 text-amber-300 border border-amber-700/60 font-mono" title="テキストが変更されました（音声は保持されています）">
+          ⚠️ 要再生成 (${sec}s)
+        </span>`;
+      }
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800 text-zinc-400 border border-zinc-700/60">
+        未生成
+      </span>`;
+    }
+
+    // インライン編集の制御
+    function showInlineEdit(blockId) {
+      document.getElementById(`text_view_${blockId}`).classList.add("hidden");
+      document.getElementById(`text_edit_${blockId}`).classList.remove("hidden");
+      document.getElementById(`input_${blockId}`).focus();
+    }
+
+    function cancelInlineEdit(blockId) {
+      document.getElementById(`text_view_${blockId}`).classList.remove("hidden");
+      document.getElementById(`text_edit_${blockId}`).classList.add("hidden");
+    }
+
+    async function saveInlineEdit(blockId) {
+      const input = document.getElementById(`input_${blockId}`);
+      const newText = input.value.trim();
+
+      try {
+        await fetch("/api/override", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chapter_id: currentChapterId,
+            block_id: blockId,
+            custom_text: newText
+          })
+        });
+        await loadChapter(currentChapterId);
+      } catch (err) {
+        alert("保存に失敗しました");
+      }
+    }
+
+    async function resetInlineEdit(blockId) {
+      if (!confirm("個別編集を取り消して、標準の辞書適用テキストに戻しますか？")) return;
+      try {
+        await fetch("/api/override", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chapter_id: currentChapterId,
+            block_id: blockId,
+            custom_text: null
+          })
+        });
+        await loadChapter(currentChapterId);
+      } catch (err) {
+        alert("リセットに失敗しました");
+      }
+    }
+
+    // 音声のクリア
+    async function clearSingleAudio(blockId) {
+      if (!confirm("この段落の生成済み音声を削除して未生成に戻しますか？")) return;
+      try {
+        await fetch("/api/audio/clear", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chapter_id: currentChapterId,
+            block_id: blockId
+          })
+        });
+        await loadChapter(currentChapterId);
+      } catch (err) {
+        alert("音声のクリアに失敗しました");
+      }
+    }
+
+    // 段落選択時にヘッダーのボイス選択肢を区分ルール（または保存済みボイス）に連動
+    async function selectBlock(blockId) {
+      if (!currentChapterData) return;
+      const b = currentChapterData.blocks.find(item => item.id === blockId);
+      if (!b) return;
+
+      if (selectedBlockId) {
+        const prevRow = document.getElementById(`row_${selectedBlockId}`);
+        if (prevRow) prevRow.classList.remove("bg-indigo-950/30", "ring-1", "ring-inset", "ring-indigo-500/50");
+      }
+      selectedBlockId = blockId;
+      const row = document.getElementById(`row_${blockId}`);
+      if (row) row.classList.add("bg-indigo-950/30", "ring-1", "ring-inset", "ring-indigo-500/50");
+
+      const preset = voicePresets[b.category] || {};
+      const targetEngine = (b.has_custom_voice && b.engine) ? b.engine : (preset.engine || b.engine || "edge-tts");
+      const targetVoice = (b.has_custom_voice && b.voice) ? b.voice : (preset.voice || b.voice || "ja-JP-NanamiNeural");
+      const targetSpeed = (b.has_custom_voice && b.speed != null) ? b.speed : (preset.speed != null ? preset.speed : (b.speed || 1.0));
+
+      const engineSelect = document.getElementById("engineSelect");
+      engineSelect.value = targetEngine;
+      await loadSpeakers(targetVoice);
+
+      const speedInput = document.getElementById("speedInput");
+      speedInput.value = targetSpeed;
+      document.getElementById("speedValue").textContent = `${parseFloat(targetSpeed).toFixed(2)}x`;
+    }
+
+    // 単一段落の音声生成
+    async function synthesizeSingleBlock(blockId, overrideConfig = null) {
+      const block = currentChapterData.blocks.find(b => b.id === blockId);
+      if (!block) return;
+
+      const engine = overrideConfig?.engine || document.getElementById("engineSelect").value;
+      const voice = overrideConfig?.voice || document.getElementById("voiceSelect").value;
+      const speed = overrideConfig?.speed != null ? parseFloat(overrideConfig.speed) : parseFloat(document.getElementById("speedInput").value);
+
+      const statusCell = document.getElementById(`status_${blockId}`);
+      statusCell.innerHTML = `<span class="text-amber-400 text-[10px] animate-pulse">生成中...</span>`;
+
+      try {
+        const res = await fetch("/api/synthesize", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chapter_id: currentChapterId,
+            block_id: blockId,
+            text: block.tts_text,
+            engine: engine,
+            voice: voice,
+            speed: speed
+          })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          block.audio_file = data.audio_file;
+          block.audio_text = data.audio_text;
+          block.duration_ms = data.duration_ms;
+          block.engine = data.engine;
+          block.voice = data.voice;
+          block.speed = data.speed;
+          block.has_custom_voice = true;
+          block.status = "ready";
+          renderBlocks();
+        } else {
+          alert(`生成エラー: ${data.error}`);
+          renderBlocks();
+        }
+      } catch (err) {
+        alert("リクエストに失敗しました");
+        renderBlocks();
+      }
+    }
+
+    // 単一段落の再生
+    function playBlockAudio(blockId) {
+      const block = currentChapterData.blocks.find(b => b.id === blockId);
+      if (!block || !block.audio_file) return;
+
+      if (currentPlayingId === blockId && !audioPlayer.paused) {
+        audioPlayer.pause();
+        updatePlayingUI(null);
+        return;
+      }
+
+      audioPlayer.src = `/audio/${block.audio_file}`;
+      audioPlayer.play();
+      updatePlayingUI(blockId);
+    }
+
+    function updatePlayingUI(blockId) {
+      if (currentPlayingId) {
+        const prevRow = document.getElementById(`row_${currentPlayingId}`);
+        const prevBtn = document.getElementById(`playBtn_${currentPlayingId}`);
+        if (prevRow) prevRow.classList.remove("bg-emerald-950/30", "border-l-4", "border-emerald-500");
+        if (prevBtn) prevBtn.textContent = "▶";
+      }
+
+      currentPlayingId = blockId;
+
+      if (blockId) {
+        const row = document.getElementById(`row_${blockId}`);
+        const btn = document.getElementById(`playBtn_${blockId}`);
+        if (row) row.classList.add("bg-emerald-950/30", "border-l-4", "border-emerald-500");
+        if (btn) btn.textContent = "⏸";
+      }
+    }
+
+    // 一括生成（区分別デフォルトボイス設定に従って生成）
+    async function handleSynthesizeAll() {
+      if (!currentChapterData) return;
+      const targets = currentChapterData.blocks.filter(b => b.status === "unbuilt" || b.status === "outdated");
+
+      if (targets.length === 0) {
+        if (!confirm(`すべての段落（${currentChapterData.blocks.length}件）が生成済みです。区分別ボイス設定（個別指定がある段落はその声）で全段落を再生成しますか？`)) return;
+      } else {
+        if (!confirm(`未生成・変更のある段落（${targets.length}件）を区分別ボイス設定に従って一括生成しますか？`)) return;
+      }
+
+      const listToSynth = targets.length > 0 ? targets : currentChapterData.blocks;
+
+      const progressContainer = document.getElementById("progressBarContainer");
+      const progressBar = document.getElementById("progressBar");
+      progressContainer.classList.remove("hidden");
+      progressBar.style.width = "0%";
+
+      for (let i = 0; i < listToSynth.length; i++) {
+        const b = listToSynth[i];
+        progressBar.style.width = `${Math.round(((i + 1) / listToSynth.length) * 100)}%`;
+        const preset = voicePresets[b.category] || voicePresets.narration || null;
+        const voiceConfig = b.has_custom_voice
+          ? { engine: b.engine, voice: b.voice, speed: b.speed }
+          : preset;
+        await synthesizeSingleBlock(b.id, voiceConfig);
+      }
+
+      setTimeout(() => {
+        progressContainer.classList.add("hidden");
+      }, 500);
+    }
+
+    // 配布データの書き出し
+    async function handleExport() {
+      if (!currentChapterData) return;
+      const missing = currentChapterData.blocks.filter(b => !b.audio_file);
+      if (missing.length > 0) {
+        if (!confirm(`まだ音声が生成されていない段落が ${missing.length} 件あります。このままエクスポートしますか？`)) {
+          return;
+        }
+      }
+
+      try {
+        const res = await fetch("/api/export", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chapter_id: currentChapterId,
+            title: currentChapterData.title,
+            illustration: currentChapterData.illustration,
+            blocks: currentChapterData.blocks,
+            silence_ms: 300
+          })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          const m = data.manifest;
+          const totalSec = (m.duration_ms / 1000).toFixed(1);
+          document.getElementById("exportModalDetails").innerHTML = `
+            <div><strong>章ID:</strong> ${m.id}</div>
+            <div><strong>タイトル:</strong> ${m.title}</div>
+            <div><strong>結合音声:</strong> ${m.audio_file} (${totalSec}秒)</div>
+            <div><strong>段落数:</strong> ${m.sections.length}件</div>
+            <div><strong>出力先:</strong> dist/audiobook/</div>
+          `;
+          document.getElementById("exportModal").classList.remove("hidden");
+        } else {
+          alert(`エクスポート失敗: ${data.error}`);
+        }
+      } catch (err) {
+        alert("エクスポート通信に失敗しました");
+      }
+    }
+
+    // 区分別ボイス設定モーダル制御
+    async function openVoicePresetsModal() {
+      await loadVoicePresets();
+      const container = document.getElementById("voicePresetsList");
+      container.innerHTML = "";
+
+      for (const meta of CATEGORY_META) {
+        const cur = voicePresets[meta.key] || { engine: "edge-tts", voice: "ja-JP-NanamiNeural", speed: 1.0 };
+        const row = document.createElement("div");
+        row.className = "bg-zinc-800/60 border border-zinc-700/70 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+        row.innerHTML = `
+          <div class="min-w-[170px]">
+            <div class="text-xs font-bold text-zinc-100">${escapeHtml(meta.label)}</div>
+            <div class="text-[10px] text-zinc-400">${escapeHtml(meta.desc)}</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs flex-1 justify-end">
+            <select id="preset_engine_${meta.key}" class="bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-zinc-200 outline-none">
+              <option value="edge-tts" ${cur.engine === "edge-tts" ? "selected" : ""}>Edge-TTS</option>
+              <option value="voicevox" ${cur.engine === "voicevox" ? "selected" : ""}>VOICEVOX</option>
+              <option value="coeiroink" ${cur.engine === "coeiroink" ? "selected" : ""}>COEIROINK</option>
+            </select>
+            <select id="preset_voice_${meta.key}" class="bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-zinc-200 outline-none max-w-[230px]">
+              <option>読み込み中...</option>
+            </select>
+            <div class="flex items-center bg-zinc-900 border border-zinc-700 rounded px-2 py-1">
+              <span class="text-[10px] text-zinc-400 mr-1">速度</span>
+              <input id="preset_speed_${meta.key}" type="number" min="0.5" max="2.0" step="0.05" value="${cur.speed ?? 1.0}"
+                class="w-12 bg-transparent text-zinc-200 font-mono text-right outline-none">
+            </div>
+          </div>
+        `;
+        container.appendChild(row);
+
+        const engineEl = document.getElementById(`preset_engine_${meta.key}`);
+        const voiceEl = document.getElementById(`preset_voice_${meta.key}`);
+        const populateVoices = async (eng, selectedVoice) => {
+          voiceEl.innerHTML = "<option>取得中...</option>";
+          try {
+            const list = await fetchSpeakersForEngine(eng);
+            voiceEl.innerHTML = "";
+            if (list.length > 0) {
+              list.forEach(sp => {
+                const opt = document.createElement("option");
+                opt.value = sp.id;
+                opt.textContent = sp.name;
+                voiceEl.appendChild(opt);
+              });
+              if (selectedVoice && list.some(sp => sp.id === selectedVoice)) {
+                voiceEl.value = selectedVoice;
+              }
+            } else {
+              voiceEl.innerHTML = "<option value='default'>話者なし</option>";
+            }
+          } catch (e) {
+            voiceEl.innerHTML = "<option value='default'>接続エラー</option>";
+          }
+        };
+
+        engineEl.addEventListener("change", () => populateVoices(engineEl.value, null));
+        populateVoices(cur.engine, cur.voice);
+      }
+
+      document.getElementById("voicePresetsModal").classList.remove("hidden");
+    }
+
+    async function saveVoicePresetsFromModal() {
+      const updated = {};
+      for (const meta of CATEGORY_META) {
+        updated[meta.key] = {
+          engine: document.getElementById(`preset_engine_${meta.key}`).value,
+          voice: document.getElementById(`preset_voice_${meta.key}`).value,
+          speed: parseFloat(document.getElementById(`preset_speed_${meta.key}`).value) || 1.0
+        };
+      }
+      try {
+        const res = await fetch("/api/voice_presets", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updated)
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          voicePresets = data.presets;
+          document.getElementById("voicePresetsModal").classList.add("hidden");
+          if (currentChapterData) renderBlocks();
+        }
+      } catch (err) {
+        alert("ボイス設定の保存に失敗しました");
+      }
+    }
+
+    // 辞書操作
+    function renderDictTable() {
+      const tbody = document.getElementById("dictTableBody");
+      tbody.innerHTML = "";
+      const keys = Object.keys(dictionary);
+      if (keys.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-zinc-500">登録された単語はありません</td></tr>`;
+        return;
+      }
+      keys.forEach(word => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-zinc-800/50";
+        const wordTd = document.createElement("td");
+        wordTd.className = "py-2 px-3 font-medium text-zinc-200";
+        wordTd.textContent = word;
+
+        const readingTd = document.createElement("td");
+        readingTd.className = "py-2 px-3 text-emerald-400 font-mono";
+        readingTd.textContent = dictionary[word];
+
+        const resynthTd = document.createElement("td");
+        resynthTd.className = "py-2 px-3 text-center";
+        const resynthBtn = document.createElement("button");
+        resynthBtn.className = "bg-indigo-600/80 hover:bg-indigo-500 text-white text-[10px] px-2 py-1 rounded transition";
+        resynthBtn.textContent = "🔄 再生成";
+        resynthBtn.title = "全エピソードからこの表記を含む段落を探して再生成";
+        resynthBtn.addEventListener("click", () => resynthAffectedByWord(word));
+        resynthTd.appendChild(resynthBtn);
+
+        const delTd = document.createElement("td");
+        delTd.className = "py-2 px-3 text-center";
+        const delBtn = document.createElement("button");
+        delBtn.className = "text-zinc-500 hover:text-red-400 transition";
+        delBtn.textContent = "✕";
+        delBtn.addEventListener("click", () => deleteDictWord(word));
+        delTd.appendChild(delBtn);
+
+        tr.appendChild(wordTd);
+        tr.appendChild(readingTd);
+        tr.appendChild(resynthTd);
+        tr.appendChild(delTd);
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function resynthAffectedByWord(word, autoPromptPrefix = "") {
+      try {
+        const res = await fetch(`/api/dictionary/affected?word=${encodeURIComponent(word)}`);
+        const affected = await res.json();
+        if (!Array.isArray(affected) || affected.length === 0) {
+          if (!autoPromptPrefix) {
+            alert(`「${word}」を含む該当段落は見つかりませんでした。`);
+          }
+          return;
+        }
+
+        const msg = `${autoPromptPrefix}全エピソードで「${word}」を含む段落が ${affected.length} 件見つかりました。\n各段落のボイス設定で音声を一括再生成しますか？`;
+        if (!confirm(msg)) return;
+
+        const progressContainer = document.getElementById("progressBarContainer");
+        const progressBar = document.getElementById("progressBar");
+        progressContainer.classList.remove("hidden");
+        progressBar.style.width = "0%";
+
+        let successCount = 0;
+        for (let i = 0; i < affected.length; i++) {
+          const item = affected[i];
+          progressBar.style.width = `${Math.round(((i + 1) / affected.length) * 100)}%`;
+          const sRes = await fetch("/api/synthesize", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chapter_id: item.chapter_id,
+              block_id: item.block_id,
+              text: item.tts_text,
+              engine: item.engine,
+              voice: item.voice,
+              speed: item.speed
+            })
+          });
+          const sData = await sRes.json();
+          if (sData.status === "success") successCount++;
+        }
+
+        setTimeout(() => progressContainer.classList.add("hidden"), 500);
+        if (currentChapterId) await loadChapter(currentChapterId);
+        alert(`該当箇所の再生成が完了しました（${successCount} / ${affected.length} 件）。`);
+      } catch (err) {
+        alert("該当箇所の一括再生成に失敗しました");
+      }
+    }
+
+    async function addDictionaryWord(word, reading) {
+      dictionary[word] = reading;
+      await saveDictionaryToServer();
+      updateDictBadge();
+      if (currentChapterId) await loadChapter(currentChapterId);
+      await resynthAffectedByWord(word, `辞書に「${word} → ${reading}」を登録しました。\n`);
+    }
+
+    async function deleteDictWord(word) {
+      delete dictionary[word];
+      await saveDictionaryToServer();
+      renderDictTable();
+      updateDictBadge();
+      if (currentChapterId) await loadChapter(currentChapterId);
+    }
+
+    async function saveDictionaryToServer() {
+      try {
+        await fetch("/api/dictionary", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dictionary: dictionary })
+        });
+      } catch (err) {
+        console.error("辞書保存失敗:", err);
+      }
+    }
+
+    // テキスト選択時のクイック登録
+    function handleTextSelection() {
+      const selection = window.getSelection();
+      const text = selection.toString().trim();
+      const popup = document.getElementById("quickDictPopup");
+
+      if (text && text.length >= 1 && text.length <= 20) {
+        const range = selection.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+        popup.style.top = `${window.scrollY + rect.bottom + 6}px`;
+        popup.style.left = `${window.scrollX + rect.left}px`;
+        document.getElementById("selectedWordPreview").textContent = text;
+        popup.classList.remove("hidden");
+
+        document.getElementById("quickAddBtn").onclick = async () => {
+          popup.classList.add("hidden");
+          const reading = prompt(`「${text}」の読み（ひらがな等）を入力してください:`);
+          if (reading && reading.trim()) {
+            await addDictionaryWord(text, reading.trim());
+          }
+        };
+      } else {
+        popup.classList.add("hidden");
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return str.replace(/[&<>'"]/g, 
+        tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+      );
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
