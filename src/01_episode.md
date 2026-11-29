@@ -1,6 +1,6 @@
-## 第1話 AI炊飯器
+## AI炊飯器
 
-![第1話 挿絵](images/story1.jpg)
+![AI炊飯器 挿絵](images/story1.jpg)
 
 ### 第1章 整いすぎた正解
 

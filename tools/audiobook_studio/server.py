@@ -9,6 +9,7 @@ from typing import Dict, Any, List
 
 from .core import (
     parse_markdown_chapters,
+    resolve_ordered_markdown_files,
     load_dictionary,
     save_dictionary,
     load_voice_presets,
@@ -72,8 +73,7 @@ def get_all_chapters() -> Dict[str, Dict[str, Any]]:
         return {}
 
     chapters_map = {}
-    all_md = [f for f in os.listdir(SRC_DIR) if f.endswith(".md")]
-    files = (["title.md"] if "title.md" in all_md else []) + sorted([f for f in all_md if f != "title.md"])
+    files = resolve_ordered_markdown_files(SRC_DIR)
     for f in files:
         file_path = os.path.join(SRC_DIR, f)
         chs = parse_markdown_chapters(file_path)

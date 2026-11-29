@@ -1,11 +1,14 @@
 import os
+import re
 import json
 import shutil
 from typing import List, Dict, Any, Optional
 from .audio_utils import concatenate_mp3_files, get_audio_duration_ms
+from .core import get_ordered_episode_stems
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-SRC_IMAGES_DIR = os.path.join(BASE_DIR, "src", "images")
+SRC_DIR = os.path.join(BASE_DIR, "src")
+SRC_IMAGES_DIR = os.path.join(SRC_DIR, "images")
 DIST_DIR = os.path.join(BASE_DIR, "dist", "audiobook")
 DIST_DATA_DIR = os.path.join(DIST_DIR, "data")
 DIST_IMAGES_DIR = os.path.join(DIST_DATA_DIR, "images")
@@ -201,7 +204,16 @@ def update_book_manifest(
             "illustration": illustration
         })
 
-    chapters.sort(key=lambda x: x.get("id", ""))
+    stem_rank = {
+        stem: idx for idx, stem in enumerate(get_ordered_episode_stems(SRC_DIR))
+    }
+
+    def _chapter_sort_key(ch_item: Dict[str, Any]) -> tuple[int, str]:
+        cid = ch_item.get("id", "")
+        ep_stem = re.sub(r"_(?:ch\d+|intro)$", "", cid)
+        return (stem_rank.get(ep_stem, 10**6), cid)
+
+    chapters.sort(key=_chapter_sort_key)
     book_data["chapters"] = chapters
     book_data["reader_config"] = load_reader_config()
 

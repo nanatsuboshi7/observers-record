@@ -1433,9 +1433,9 @@
       "speed": 1.0
     },
     "06_episode_ch01:sec_ep": {
-      "audio_file": "06_episode_ch01_sec_ep_7dbec8ea054a5ef7.mp3",
-      "audio_text": "第6話、何を学んだのか",
-      "duration_ms": 3432,
+      "audio_file": "06_episode_ch01_sec_ep_03618dda03720f71.mp3",
+      "audio_text": "何を学んだのか",
+      "duration_ms": 2376,
       "engine": "azure-tts",
       "voice": "ja-JP-NanamiNeural",
       "speed": 1.0
@@ -1561,9 +1561,9 @@
       "speed": 1.0
     },
     "05_episode_ch01:sec_ep": {
-      "audio_file": "05_episode_ch01_sec_ep_4cf01ecbae344243.mp3",
-      "audio_text": "第5話、言葉にならない想い",
-      "duration_ms": 3528,
+      "audio_file": "05_episode_ch01_sec_ep_bee43d0cf527529e.mp3",
+      "audio_text": "言葉にならない想い",
+      "duration_ms": 2592,
       "engine": "azure-tts",
       "voice": "ja-JP-NanamiNeural",
       "speed": 1.0
@@ -1676,150 +1676,6 @@
       "audio_file": "05_episode_ch01_sec_013_b53ab10159a3ee35.mp3",
       "audio_text": "誰が選ぶのか、までは、ネビュラは答えなかった。その答えの外側に、まだ何かありそうな気がした。分からないまま、僕はネビュラの組んだ三泊四日の計画に従って、9月の広島へ向かった。",
       "duration_ms": 17592,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "08_episode_ch01:sec_ep": {
-      "audio_file": "08_episode_ch01_sec_ep_3bea2ae12ee18bf0.mp3",
-      "audio_text": "第8話、身体の重力",
-      "duration_ms": 3360,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "08_episode_ch01:sec_000": {
-      "audio_file": "08_episode_ch01_sec_000_93ffb4ab2b7aae87.mp3",
-      "audio_text": "第1章、鋼鉄の洗車機",
-      "duration_ms": 3528,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "08_episode_ch01:sec_001": {
-      "audio_file": "08_episode_ch01_sec_001_2642401c48629238.mp3",
-      "audio_text": "幅一メートル二十センチ、奥行き九十センチ。 無菌仕様の白メラミン化粧板が張られた作業台の上で、倉田の視線は数分おきに左隣へと吸い寄せられていた。",
-      "duration_ms": 14784,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "08_episode_ch01:sec_002": {
-      "audio_file": "08_episode_ch01_sec_002_097e71c6e2f8234b.mp3",
-      "audio_text": "わずか五十センチの距離に、それは据え付けられていた。",
-      "duration_ms": 4944,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "08_episode_ch01:sec_003": {
-      "audio_file": "08_episode_ch01_sec_003_f0854ccdeccf4736.mp3",
-      "audio_text": "灰色の金属の胴体に、レンズを並べた無機質な頭部、そして人間の腕より一回り太い二本のアーム。艶のない塗装が施された肩の付け根には、真新しいアルミの銘板がリベットで留められ、天井の蛍光灯を鈍く弾いていた。",
-      "duration_ms": 19536,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "08_episode_ch01:sec_004": {
-      "audio_file": "08_episode_ch01_sec_004_7cf776d6cf336090.mp3",
-      "audio_text": "自律作業試験機：TACT-04",
-      "duration_ms": 2808,
-      "engine": "azure-tts",
-      "voice": "en-US-AvaMultilingualNeural",
-      "speed": 1.05
-    },
-    "08_episode_ch01:sec_005": {
-      "audio_file": "08_episode_ch01_sec_005_586506744b7ffb73.mp3",
-      "audio_text": "背後の壁に掛けられたホワイトボードには、週明けの朝礼で書き込まれた目標の数字だけが黒マジックで残っている。",
-      "duration_ms": 9336,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "08_episode_ch01:sec_006": {
-      "audio_file": "08_episode_ch01_sec_006_47dda615fe5bf591.mp3",
-      "audio_text": "天井の高い工場の空間に、コンプレッサーの低い唸りと、作業台の隅のラジオが流すくぐもったニュースの声が混じり合っていた。世界中でひとがたロボットの量産や新しい知能の競争が進んでいるという話題が、どこか遠い国の天気予報のように流れていく。",
-      "duration_ms": 21288,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "08_episode_ch01:sec_007": {
-      "audio_file": "08_episode_ch01_sec_007_9e5b16f250f8eac8.mp3",
-      "audio_text": "倉田は静電気防止用てぶくろの中で、じっとりと滲んだ汗を拭った。",
-      "duration_ms": 6456,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "08_episode_ch01:sec_008": {
-      "audio_file": "08_episode_ch01_sec_008_8a29da711ee909f7.mp3",
-      "audio_text": "頭では分かっている。これは次世代の \"人協働型ロボット\" だ。人間に接触すればミリ秒単位でトルクリミッターが作動して緊急停止する。マニュアルにも太字で \"恐れずに自然な連携作業を行ってください\" と記されていた。",
-      "duration_ms": 19344,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "08_episode_ch01:sec_009": {
-      "audio_file": "08_episode_ch01_sec_009_41bebbe319726726.mp3",
-      "audio_text": "だが、理屈と身体の反応は別だった。",
-      "duration_ms": 4176,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "08_episode_ch01:sec_010": {
-      "audio_file": "08_episode_ch01_sec_010_19a6a2838ab27892.mp3",
-      "audio_text": "プシューッ、と電磁弁が排圧する鋭い破裂音が鼓膜を叩くたび、倉田の首筋の産毛が逆立つ。 アームが整列トレイから部材を拾い上げ、倉田の顔の高さ数十センチを旋回して通過する。空気を切り裂く微かな風と、高トルクのブラシレスモーターが発する \"キィィィン\" という甲高い高周波が頭蓋の芯に響く。",
-      "duration_ms": 26784,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "08_episode_ch01:sec_011": {
-      "audio_file": "08_episode_ch01_sec_011_2128149507e481bc.mp3",
-      "audio_text": "――怖い。",
-      "duration_ms": 1872,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "08_episode_ch01:sec_012": {
-      "audio_file": "08_episode_ch01_sec_012_ab3850c5d7538766.mp3",
-      "audio_text": "それは、幼い頃に父親の車に乗せられ、自動洗車機の中に突入したときの記憶と酷似していた。 暗い車内。フロントガラスの向こうから、巨大な回転ブラシと鋼鉄のフレームが、ガラス一枚を隔てて容赦なく迫ってくる。ガラスが軋み、車ごと押し潰されるのではないかという本能的な圧迫感。外にいればただの洗車機だと分かっているのに、その内部に閉じ込められた瞬間、逃げ場のない質量への怯えが喉を締め上げる。",
-      "duration_ms": 36432,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "08_episode_ch01:sec_013": {
-      "audio_file": "08_episode_ch01_sec_013_0984706b618ffe17.mp3",
-      "audio_text": "いま、この作業台で感じているのも、まったく同じ恐怖だった。 もしプログラムが狂ったら。もしセンサーが死角を見落として、この太い鋼鉄の腕が最短軌道で自分の頭部へ振り下ろされたら――。",
-      "duration_ms": 16776,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "08_episode_ch01:sec_014": {
-      "audio_file": "08_episode_ch01_sec_014_28f1f4279fb20f75.mp3",
-      "audio_text": "倉田の指先が無意識にすくみ、手元の極細ワイヤーハーネスを過剰に強く挟み込んだ。プラスチックの微小なコネクタが、指先からピシリとハジけトんだ。",
-      "duration_ms": 13416,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "08_episode_ch01:sec_015": {
-      "audio_file": "08_episode_ch01_sec_015_d369c54b01889829.mp3",
-      "audio_text": "「息、止まってんぞ」",
-      "duration_ms": 2304,
-      "engine": "azure-tts",
-      "voice": "ja-JP-DaichiNeural",
-      "speed": 1.0
-    },
-    "08_episode_ch01:sec_016": {
-      "audio_file": "08_episode_ch01_sec_016_04367ffb880aa596.mp3",
-      "audio_text": "背後から、低く掠れた声が落ちてきた。",
-      "duration_ms": 4104,
       "engine": "azure-tts",
       "voice": "ja-JP-NanamiNeural",
       "speed": 1.0
@@ -2418,9 +2274,9 @@
       "speed": 1.05
     },
     "02_episode_ch01:sec_ep": {
-      "audio_file": "02_episode_ch01_sec_ep_b934b2940bd95b84.mp3",
-      "audio_text": "第2話、自分の気持ち",
-      "duration_ms": 3024,
+      "audio_file": "02_episode_ch01_sec_ep_b5df6a90d99f62a8.mp3",
+      "audio_text": "自分の気持ち",
+      "duration_ms": 2136,
       "engine": "azure-tts",
       "voice": "ja-JP-NanamiNeural",
       "speed": 1.0
@@ -2666,9 +2522,9 @@
       "speed": 1.05
     },
     "03_episode_ch01:sec_ep": {
-      "audio_file": "03_episode_ch01_sec_ep_014109f843b915bd.mp3",
-      "audio_text": "第3話、遠回りのナビゲーション",
-      "duration_ms": 3624,
+      "audio_file": "03_episode_ch01_sec_ep_a1a6cbb3599da023.mp3",
+      "audio_text": "遠回りのナビゲーション",
+      "duration_ms": 2544,
       "engine": "azure-tts",
       "voice": "ja-JP-NanamiNeural",
       "speed": 1.0
@@ -2865,158 +2721,6 @@
       "voice": "ja-JP-NanamiNeural",
       "speed": 1.0
     },
-    "04_episode_ch01:sec_ep": {
-      "audio_file": "04_episode_ch01_sec_ep_b6c66cea4f720932.mp3",
-      "audio_text": "第4話、時間泥棒",
-      "duration_ms": 3072,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "04_episode_ch01:sec_000": {
-      "audio_file": "04_episode_ch01_sec_000_5d79ac6ef1980c9a.mp3",
-      "audio_text": "第1章、灰色の男たちと3行の要約",
-      "duration_ms": 4848,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "04_episode_ch01:sec_002": {
-      "audio_file": "04_episode_ch01_sec_002_4d556e3048da14be.mp3",
-      "audio_text": "本棚のさいかだん、奥の方に押し込まれていた文庫本や書類を仕分けているとき、指先に硬く分厚い感触が触れた。 引き出してみると、少し背表紙の褪せたハードカバーの一冊だった。",
-      "duration_ms": 15600,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "04_episode_ch01:sec_004": {
-      "audio_file": "04_episode_ch01_sec_004_0db8b03a9c7f60cf.mp3",
-      "audio_text": "二十年近く前、学生時代に誰かに勧められて買ったものだ。最初の数ページをめくっただけで本棚に差し込み、そのまま二度と開かれることのなかった本。",
-      "duration_ms": 13296,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "04_episode_ch01:sec_005": {
-      "audio_file": "04_episode_ch01_sec_005_1dde1dd0615b5111.mp3",
-      "audio_text": "「……時間泥棒、か」",
-      "duration_ms": 2328,
-      "engine": "azure-tts",
-      "voice": "ja-JP-KeitaNeural",
-      "speed": 1.0
-    },
-    "04_episode_ch01:sec_007": {
-      "audio_file": "04_episode_ch01_sec_007_5cebdc0bced855dc.mp3",
-      "audio_text": "僕はピーシーのトラックパッドを叩き、デスクトップで常駐している対話型アシスタント、 \"クエスター\" を立ち上げた。 深夜の静けさに合わせてキーボードを叩く。",
-      "duration_ms": 12936,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "04_episode_ch01:sec_009": {
-      "audio_file": "04_episode_ch01_sec_009_5a840e42bc18f05d.mp3",
-      "audio_text": "ENTERキーを押すと、プロンプトがわずか一秒だけ明滅した。 画面には、無駄な贅肉を極限まで削ぎ落としたテキストが即座に立ち上がってきた。",
-      "duration_ms": 12432,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "04_episode_ch01:sec_011": {
-      "audio_file": "04_episode_ch01_sec_011_7ddf933ab6aa1ff5.mp3",
-      "audio_text": "画面を見つめながら、僕はちいさく息を漏らした。",
-      "duration_ms": 4584,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "04_episode_ch01:sec_013": {
-      "audio_file": "04_episode_ch01_sec_013_363a82a9f0d249e5.mp3",
-      "audio_text": "けれど、整いすぎた回答を眺めているうちに、妙な苦笑が込み上げてきた。",
-      "duration_ms": 6648,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "04_episode_ch01:sec_014": {
-      "audio_file": "04_episode_ch01_sec_014_2c6347548a25927a.mp3",
-      "audio_text": "「時間を節約させて、人間から心の余裕を奪う……」",
-      "duration_ms": 4704,
-      "engine": "azure-tts",
-      "voice": "ja-JP-KeitaNeural",
-      "speed": 1.0
-    },
-    "04_episode_ch01:sec_015": {
-      "audio_file": "04_episode_ch01_sec_015_4ad52515cc45d1b6.mp3",
-      "audio_text": "僕は椅子に深く背を預け、天井の暗がりを見上げた。 仕事を早く終わらせるためにメールをエーアイに下書きさせ、長大な企画書をエーアイに要約させ、ニュースも動画も倍速や要約で消費する。浮いた時間でさらに別のタスクを詰め込み、スケジュール帳の隙間を埋めていく。",
-      "duration_ms": 22776,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "04_episode_ch01:sec_016": {
-      "audio_file": "04_episode_ch01_sec_016_02c1ef3a12e8e848.mp3",
-      "audio_text": "「これ、灰色の男たちに時間を預けてる現代人のことじゃないか」",
-      "duration_ms": 5400,
-      "engine": "azure-tts",
-      "voice": "ja-JP-KeitaNeural",
-      "speed": 1.0
-    },
-    "04_episode_ch01:sec_017": {
-      "audio_file": "04_episode_ch01_sec_017_27df654c37188080.mp3",
-      "audio_text": "画面に向かってぼそりと呟いた独り言は、深夜の冷えた部屋にちいさく吸い込まれていった。",
-      "duration_ms": 7344,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "04_episode_ch01:sec_001": {
-      "audio_file": "04_episode_ch01_sec_001_593fadb3855c3b78.mp3",
-      "audio_text": "深夜一時。 六畳のワンルームには、茶色い段ボール箱が几帳面に四つ積み上がっていた。 あさってに迫った転勤に伴う引っ越し準備。部屋の明かりを落とし、デスクライトの丸い光だけが、開かれたノートピーシーのキーボードと僕の手元を照らしている。",
-      "duration_ms": 22032,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "04_episode_ch01:sec_003": {
-      "audio_file": "04_episode_ch01_sec_003_93e859bda65de716.mp3",
-      "audio_text": "ミヒャエルエンデ作、 \"モモ\"。",
-      "duration_ms": 3048,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "04_episode_ch01:sec_006": {
-      "audio_file": "04_episode_ch01_sec_006_595a499e92344085.mp3",
-      "audio_text": "表紙の文字を指でなぞりながら、ふとその言葉が口をついて出た。 児童文学の名作だということは知っている。同じ作者が原作の映画、 \"ネバーエンディングストーリー\" なら昔テレビで観た記憶があるが、\"モモ\" が具体的にどういう結末を迎える物語なのかは、実のところ、まるで知らなかった。",
-      "duration_ms": 23928,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
-    "04_episode_ch01:sec_008": {
-      "audio_file": "04_episode_ch01_sec_008_ac7575936fd3baa6.mp3",
-      "audio_text": "「\"モモ\" のあらすじと主要な登場人物、物語の教訓を3行以内で要約してくれ」",
-      "duration_ms": 6744,
-      "engine": "azure-tts",
-      "voice": "ja-JP-KeitaNeural",
-      "speed": 1.0
-    },
-    "04_episode_ch01:sec_010": {
-      "audio_file": "04_episode_ch01_sec_010_339c7de1be3e7cd8.mp3",
-      "audio_text": "\"モモ\" 要約：\n1. 時間貯蓄銀行の「灰色の男たち」が人間を騙し、「時間を節約すること」を強要して心の余裕と豊かさを奪う。\n2. 人の話をただ静かにきく力を持つ少女モモが、親友の道路掃除夫ベッポや、時間を予見するカメ（カシオペイア）、時間の番人ホラ博士の導きで時間の花を取り戻す。\n3. 教訓：時間を節約しようと急ぐほど人間性は失われ、今この瞬間を誰かのために味わうことこそが本当の時間である。",
-      "duration_ms": 31056,
-      "engine": "azure-tts",
-      "voice": "en-US-AvaMultilingualNeural",
-      "speed": 1.05
-    },
-    "04_episode_ch01:sec_012": {
-      "audio_file": "04_episode_ch01_sec_012_31b05f644410b678.mp3",
-      "audio_text": "速い。そして的確だ。 検索エンジンで何十もの書評ブログを巡る必要もなければ、長大な解説記事をスクロールする手間もない。わずか数秒で、作品の構造とメッセージの核心だけが手に入る。",
-      "duration_ms": 18432,
-      "engine": "azure-tts",
-      "voice": "ja-JP-NanamiNeural",
-      "speed": 1.0
-    },
     "06_episode_ch03:sec_000": {
       "audio_file": "06_episode_ch03_sec_000_e5bdeb3abb34859e.mp3",
       "audio_text": "第3章、成果という数字",
@@ -3170,9 +2874,9 @@
       "speed": 1.0
     },
     "01_episode_ch01:sec_ep": {
-      "audio_file": "01_episode_ch01_sec_ep_9481303baf8a7b97.mp3",
-      "audio_text": "第1話、エーアイ炊飯器",
-      "duration_ms": 3336,
+      "audio_file": "01_episode_ch01_sec_ep_7f43bbbf6c854a82.mp3",
+      "audio_text": "エーアイ炊飯器",
+      "duration_ms": 2496,
       "engine": "azure-tts",
       "voice": "ja-JP-NanamiNeural",
       "speed": 1.0
@@ -4050,9 +3754,9 @@
       "speed": 1.0
     },
     "07_episode_ch01:sec_ep": {
-      "audio_file": "07_episode_ch01_sec_ep_131abc76521160fc.mp3",
-      "audio_text": "第7話、代行者の執着",
-      "duration_ms": 3576,
+      "audio_file": "07_episode_ch01_sec_ep_b14272f564090686.mp3",
+      "audio_text": "代行者の執着",
+      "duration_ms": 2544,
       "engine": "azure-tts",
       "voice": "ja-JP-NanamiNeural",
       "speed": 1.0
@@ -4637,6 +4341,302 @@
       "audio_file": "02_episode_ch02_sec_000_c563fd4ebf57c57d.mp3",
       "audio_text": "第2章、対話と内省",
       "duration_ms": 3288,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "04_episode_ch01:sec_000": {
+      "audio_file": "04_episode_ch01_sec_000_5d79ac6ef1980c9a.mp3",
+      "audio_text": "第1章、灰色の男たちと3行の要約",
+      "duration_ms": 4848,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "04_episode_ch01:sec_001": {
+      "audio_file": "04_episode_ch01_sec_001_593fadb3855c3b78.mp3",
+      "audio_text": "深夜一時。 六畳のワンルームには、茶色い段ボール箱が几帳面に四つ積み上がっていた。 あさってに迫った転勤に伴う引っ越し準備。部屋の明かりを落とし、デスクライトの丸い光だけが、開かれたノートピーシーのキーボードと僕の手元を照らしている。",
+      "duration_ms": 22032,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "04_episode_ch01:sec_002": {
+      "audio_file": "04_episode_ch01_sec_002_4d556e3048da14be.mp3",
+      "audio_text": "本棚のさいかだん、奥の方に押し込まれていた文庫本や書類を仕分けているとき、指先に硬く分厚い感触が触れた。 引き出してみると、少し背表紙の褪せたハードカバーの一冊だった。",
+      "duration_ms": 15600,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "04_episode_ch01:sec_003": {
+      "audio_file": "04_episode_ch01_sec_003_93e859bda65de716.mp3",
+      "audio_text": "ミヒャエルエンデ作、 \"モモ\"。",
+      "duration_ms": 3048,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "04_episode_ch01:sec_004": {
+      "audio_file": "04_episode_ch01_sec_004_0db8b03a9c7f60cf.mp3",
+      "audio_text": "二十年近く前、学生時代に誰かに勧められて買ったものだ。最初の数ページをめくっただけで本棚に差し込み、そのまま二度と開かれることのなかった本。",
+      "duration_ms": 13296,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "04_episode_ch01:sec_005": {
+      "audio_file": "04_episode_ch01_sec_005_1dde1dd0615b5111.mp3",
+      "audio_text": "「……時間泥棒、か」",
+      "duration_ms": 2328,
+      "engine": "azure-tts",
+      "voice": "ja-JP-KeitaNeural",
+      "speed": 1.0
+    },
+    "04_episode_ch01:sec_006": {
+      "audio_file": "04_episode_ch01_sec_006_595a499e92344085.mp3",
+      "audio_text": "表紙の文字を指でなぞりながら、ふとその言葉が口をついて出た。 児童文学の名作だということは知っている。同じ作者が原作の映画、 \"ネバーエンディングストーリー\" なら昔テレビで観た記憶があるが、\"モモ\" が具体的にどういう結末を迎える物語なのかは、実のところ、まるで知らなかった。",
+      "duration_ms": 23928,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "04_episode_ch01:sec_007": {
+      "audio_file": "04_episode_ch01_sec_007_5cebdc0bced855dc.mp3",
+      "audio_text": "僕はピーシーのトラックパッドを叩き、デスクトップで常駐している対話型アシスタント、 \"クエスター\" を立ち上げた。 深夜の静けさに合わせてキーボードを叩く。",
+      "duration_ms": 12936,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "04_episode_ch01:sec_008": {
+      "audio_file": "04_episode_ch01_sec_008_ac7575936fd3baa6.mp3",
+      "audio_text": "「\"モモ\" のあらすじと主要な登場人物、物語の教訓を3行以内で要約してくれ」",
+      "duration_ms": 6744,
+      "engine": "azure-tts",
+      "voice": "ja-JP-KeitaNeural",
+      "speed": 1.0
+    },
+    "04_episode_ch01:sec_009": {
+      "audio_file": "04_episode_ch01_sec_009_5a840e42bc18f05d.mp3",
+      "audio_text": "ENTERキーを押すと、プロンプトがわずか一秒だけ明滅した。 画面には、無駄な贅肉を極限まで削ぎ落としたテキストが即座に立ち上がってきた。",
+      "duration_ms": 12432,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "04_episode_ch01:sec_010": {
+      "audio_file": "04_episode_ch01_sec_010_339c7de1be3e7cd8.mp3",
+      "audio_text": "\"モモ\" 要約：\n1. 時間貯蓄銀行の「灰色の男たち」が人間を騙し、「時間を節約すること」を強要して心の余裕と豊かさを奪う。\n2. 人の話をただ静かにきく力を持つ少女モモが、親友の道路掃除夫ベッポや、時間を予見するカメ（カシオペイア）、時間の番人ホラ博士の導きで時間の花を取り戻す。\n3. 教訓：時間を節約しようと急ぐほど人間性は失われ、今この瞬間を誰かのために味わうことこそが本当の時間である。",
+      "duration_ms": 31056,
+      "engine": "azure-tts",
+      "voice": "en-US-AvaMultilingualNeural",
+      "speed": 1.05
+    },
+    "04_episode_ch01:sec_011": {
+      "audio_file": "04_episode_ch01_sec_011_7ddf933ab6aa1ff5.mp3",
+      "audio_text": "画面を見つめながら、僕はちいさく息を漏らした。",
+      "duration_ms": 4584,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "04_episode_ch01:sec_012": {
+      "audio_file": "04_episode_ch01_sec_012_31b05f644410b678.mp3",
+      "audio_text": "速い。そして的確だ。 検索エンジンで何十もの書評ブログを巡る必要もなければ、長大な解説記事をスクロールする手間もない。わずか数秒で、作品の構造とメッセージの核心だけが手に入る。",
+      "duration_ms": 18432,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "04_episode_ch01:sec_013": {
+      "audio_file": "04_episode_ch01_sec_013_363a82a9f0d249e5.mp3",
+      "audio_text": "けれど、整いすぎた回答を眺めているうちに、妙な苦笑が込み上げてきた。",
+      "duration_ms": 6648,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "04_episode_ch01:sec_014": {
+      "audio_file": "04_episode_ch01_sec_014_2c6347548a25927a.mp3",
+      "audio_text": "「時間を節約させて、人間から心の余裕を奪う……」",
+      "duration_ms": 4704,
+      "engine": "azure-tts",
+      "voice": "ja-JP-KeitaNeural",
+      "speed": 1.0
+    },
+    "04_episode_ch01:sec_015": {
+      "audio_file": "04_episode_ch01_sec_015_4ad52515cc45d1b6.mp3",
+      "audio_text": "僕は椅子に深く背を預け、天井の暗がりを見上げた。 仕事を早く終わらせるためにメールをエーアイに下書きさせ、長大な企画書をエーアイに要約させ、ニュースも動画も倍速や要約で消費する。浮いた時間でさらに別のタスクを詰め込み、スケジュール帳の隙間を埋めていく。",
+      "duration_ms": 22776,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "04_episode_ch01:sec_016": {
+      "audio_file": "04_episode_ch01_sec_016_02c1ef3a12e8e848.mp3",
+      "audio_text": "「これ、灰色の男たちに時間を預けてる現代人のことじゃないか」",
+      "duration_ms": 5400,
+      "engine": "azure-tts",
+      "voice": "ja-JP-KeitaNeural",
+      "speed": 1.0
+    },
+    "04_episode_ch01:sec_017": {
+      "audio_file": "04_episode_ch01_sec_017_27df654c37188080.mp3",
+      "audio_text": "画面に向かってぼそりと呟いた独り言は、深夜の冷えた部屋にちいさく吸い込まれていった。",
+      "duration_ms": 7344,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "04_episode_ch01:sec_ep": {
+      "audio_file": "04_episode_ch01_sec_ep_730e8df3c8d65590.mp3",
+      "audio_text": "時間泥棒",
+      "duration_ms": 2064,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "08_episode_ch01:sec_000": {
+      "audio_file": "08_episode_ch01_sec_000_93ffb4ab2b7aae87.mp3",
+      "audio_text": "第1章、鋼鉄の洗車機",
+      "duration_ms": 3528,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "08_episode_ch01:sec_001": {
+      "audio_file": "08_episode_ch01_sec_001_2642401c48629238.mp3",
+      "audio_text": "幅一メートル二十センチ、奥行き九十センチ。 無菌仕様の白メラミン化粧板が張られた作業台の上で、倉田の視線は数分おきに左隣へと吸い寄せられていた。",
+      "duration_ms": 14784,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "08_episode_ch01:sec_002": {
+      "audio_file": "08_episode_ch01_sec_002_097e71c6e2f8234b.mp3",
+      "audio_text": "わずか五十センチの距離に、それは据え付けられていた。",
+      "duration_ms": 4944,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "08_episode_ch01:sec_003": {
+      "audio_file": "08_episode_ch01_sec_003_f0854ccdeccf4736.mp3",
+      "audio_text": "灰色の金属の胴体に、レンズを並べた無機質な頭部、そして人間の腕より一回り太い二本のアーム。艶のない塗装が施された肩の付け根には、真新しいアルミの銘板がリベットで留められ、天井の蛍光灯を鈍く弾いていた。",
+      "duration_ms": 19536,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "08_episode_ch01:sec_004": {
+      "audio_file": "08_episode_ch01_sec_004_7cf776d6cf336090.mp3",
+      "audio_text": "自律作業試験機：TACT-04",
+      "duration_ms": 2808,
+      "engine": "azure-tts",
+      "voice": "en-US-AvaMultilingualNeural",
+      "speed": 1.05
+    },
+    "08_episode_ch01:sec_005": {
+      "audio_file": "08_episode_ch01_sec_005_586506744b7ffb73.mp3",
+      "audio_text": "背後の壁に掛けられたホワイトボードには、週明けの朝礼で書き込まれた目標の数字だけが黒マジックで残っている。",
+      "duration_ms": 9336,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "08_episode_ch01:sec_006": {
+      "audio_file": "08_episode_ch01_sec_006_47dda615fe5bf591.mp3",
+      "audio_text": "天井の高い工場の空間に、コンプレッサーの低い唸りと、作業台の隅のラジオが流すくぐもったニュースの声が混じり合っていた。世界中でひとがたロボットの量産や新しい知能の競争が進んでいるという話題が、どこか遠い国の天気予報のように流れていく。",
+      "duration_ms": 21288,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "08_episode_ch01:sec_007": {
+      "audio_file": "08_episode_ch01_sec_007_9e5b16f250f8eac8.mp3",
+      "audio_text": "倉田は静電気防止用てぶくろの中で、じっとりと滲んだ汗を拭った。",
+      "duration_ms": 6456,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "08_episode_ch01:sec_008": {
+      "audio_file": "08_episode_ch01_sec_008_8a29da711ee909f7.mp3",
+      "audio_text": "頭では分かっている。これは次世代の \"人協働型ロボット\" だ。人間に接触すればミリ秒単位でトルクリミッターが作動して緊急停止する。マニュアルにも太字で \"恐れずに自然な連携作業を行ってください\" と記されていた。",
+      "duration_ms": 19344,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "08_episode_ch01:sec_009": {
+      "audio_file": "08_episode_ch01_sec_009_41bebbe319726726.mp3",
+      "audio_text": "だが、理屈と身体の反応は別だった。",
+      "duration_ms": 4176,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "08_episode_ch01:sec_010": {
+      "audio_file": "08_episode_ch01_sec_010_19a6a2838ab27892.mp3",
+      "audio_text": "プシューッ、と電磁弁が排圧する鋭い破裂音が鼓膜を叩くたび、倉田の首筋の産毛が逆立つ。 アームが整列トレイから部材を拾い上げ、倉田の顔の高さ数十センチを旋回して通過する。空気を切り裂く微かな風と、高トルクのブラシレスモーターが発する \"キィィィン\" という甲高い高周波が頭蓋の芯に響く。",
+      "duration_ms": 26784,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "08_episode_ch01:sec_011": {
+      "audio_file": "08_episode_ch01_sec_011_2128149507e481bc.mp3",
+      "audio_text": "――怖い。",
+      "duration_ms": 1872,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "08_episode_ch01:sec_012": {
+      "audio_file": "08_episode_ch01_sec_012_ab3850c5d7538766.mp3",
+      "audio_text": "それは、幼い頃に父親の車に乗せられ、自動洗車機の中に突入したときの記憶と酷似していた。 暗い車内。フロントガラスの向こうから、巨大な回転ブラシと鋼鉄のフレームが、ガラス一枚を隔てて容赦なく迫ってくる。ガラスが軋み、車ごと押し潰されるのではないかという本能的な圧迫感。外にいればただの洗車機だと分かっているのに、その内部に閉じ込められた瞬間、逃げ場のない質量への怯えが喉を締め上げる。",
+      "duration_ms": 36432,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "08_episode_ch01:sec_013": {
+      "audio_file": "08_episode_ch01_sec_013_0984706b618ffe17.mp3",
+      "audio_text": "いま、この作業台で感じているのも、まったく同じ恐怖だった。 もしプログラムが狂ったら。もしセンサーが死角を見落として、この太い鋼鉄の腕が最短軌道で自分の頭部へ振り下ろされたら――。",
+      "duration_ms": 16776,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "08_episode_ch01:sec_014": {
+      "audio_file": "08_episode_ch01_sec_014_28f1f4279fb20f75.mp3",
+      "audio_text": "倉田の指先が無意識にすくみ、手元の極細ワイヤーハーネスを過剰に強く挟み込んだ。プラスチックの微小なコネクタが、指先からピシリとハジけトんだ。",
+      "duration_ms": 13416,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "08_episode_ch01:sec_015": {
+      "audio_file": "08_episode_ch01_sec_015_d369c54b01889829.mp3",
+      "audio_text": "「息、止まってんぞ」",
+      "duration_ms": 2304,
+      "engine": "azure-tts",
+      "voice": "ja-JP-DaichiNeural",
+      "speed": 1.0
+    },
+    "08_episode_ch01:sec_016": {
+      "audio_file": "08_episode_ch01_sec_016_04367ffb880aa596.mp3",
+      "audio_text": "背後から、低く掠れた声が落ちてきた。",
+      "duration_ms": 4104,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "08_episode_ch01:sec_ep": {
+      "audio_file": "08_episode_ch01_sec_ep_1de3dd169f1ff417.mp3",
+      "audio_text": "身体の重力",
+      "duration_ms": 2424,
       "engine": "azure-tts",
       "voice": "ja-JP-NanamiNeural",
       "speed": 1.0

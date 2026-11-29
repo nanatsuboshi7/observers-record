@@ -1,0 +1,14 @@
+{
+  "episodes": [
+    "00_prologue.md",
+    "01_episode.md",
+    "02_episode.md",
+    "03_episode.md",
+    "04_episode.md",
+    "05_episode.md",
+    "06_episode.md",
+    "07_episode.md",
+    "08_episode.md",
+    "99_epilogue.md"
+  ]
+}

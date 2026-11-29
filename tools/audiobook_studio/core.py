@@ -6,6 +6,58 @@ from typing import List, Dict, Any, Optional
 
 DEFAULT_DICT_PATH = os.path.join(os.path.dirname(__file__), "data", "dictionary.json")
 DEFAULT_PRESETS_PATH = os.path.join(os.path.dirname(__file__), "data", "voice_presets.json")
+BOOK_ORDER_FILENAME = "book_order.json"
+
+
+def resolve_ordered_markdown_files(src_dir: str) -> List[str]:
+    """`src/book_order.json` に従って `title.md` を先頭とした収録順の `.md` ファイル名一覧を返す。
+
+    `book_order.json` に未記載の `.md` ファイルがある場合は `99_epilogue.md` の直前（なければ末尾）に配置する。
+    """
+    if not os.path.isdir(src_dir):
+        return []
+
+    all_md = [f for f in os.listdir(src_dir) if f.endswith(".md")]
+    has_title = "title.md" in all_md
+    episode_set = {f for f in all_md if f != "title.md"}
+
+    order_path = os.path.join(src_dir, BOOK_ORDER_FILENAME)
+    ordered_episodes: List[str] = []
+    seen = set()
+
+    if os.path.exists(order_path):
+        try:
+            with open(order_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            configured = data.get("episodes", []) if isinstance(data, dict) else []
+            for name in configured:
+                if isinstance(name, str) and name != "title.md" and name in episode_set and name not in seen:
+                    ordered_episodes.append(name)
+                    seen.add(name)
+        except Exception:
+            ordered_episodes = []
+            seen = set()
+
+    unlisted = sorted(f for f in episode_set if f not in seen)
+    if unlisted:
+        if "99_epilogue.md" in ordered_episodes:
+            ep_idx = ordered_episodes.index("99_epilogue.md")
+            ordered_episodes[ep_idx:ep_idx] = unlisted
+        else:
+            ordered_episodes.extend(unlisted)
+
+    return (["title.md"] if has_title else []) + ordered_episodes
+
+
+def get_ordered_episode_stems(src_dir: str) -> List[str]:
+    """収録順のエピソードID（`00_cover`, `00_prologue`, `01_episode`, ...）一覧を返す。"""
+    stems: List[str] = []
+    for fname in resolve_ordered_markdown_files(src_dir):
+        if fname == "title.md":
+            stems.append("00_cover")
+        else:
+            stems.append(os.path.splitext(fname)[0])
+    return stems
 
 DEFAULT_VOICE_PRESETS: Dict[str, Dict[str, Any]] = {
     "narration": {"engine": "edge-tts", "voice": "ja-JP-NanamiNeural", "speed": 1.0},

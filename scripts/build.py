@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import shutil
 import sys
@@ -22,6 +23,7 @@ from pathlib import Path
 DEFAULT_SRC_DIR = Path("src")
 DEFAULT_LATEST_DIR = Path("latest")
 COMBINED_FILENAME = "novel.md"
+BOOK_ORDER_FILENAME = "book_order.json"
 
 # 見出し判定用正規表現（# の後に半角または全角スペース、または行末）
 HEADING_PATTERN = re.compile(r"^(#{1,6})([\s\u3000].*)?$")
@@ -101,6 +103,54 @@ def normalize_headings(
     return "\n".join(normalized_lines), min_level, shift
 
 
+def resolve_episode_files(src_dir: Path) -> tuple[list[Path], list[str]]:
+    """`book_order.json` に基づいて収録順のエピソードファイル一覧を返す.
+
+    `book_order.json` に未記載の `.md` ファイル（`title.md` 除く）が存在する場合は、
+    エピローグ（`99_epilogue.md`）の直前（なければ末尾）に辞書順で挿入する。
+    """
+    all_md_map = {
+        f.name: f for f in src_dir.glob("*.md") if f.name != "title.md"
+    }
+    order_path = src_dir / BOOK_ORDER_FILENAME
+    if not order_path.exists():
+        return [all_md_map[name] for name in sorted(all_md_map)], []
+
+    try:
+        order_data = json.loads(order_path.read_text(encoding="utf-8"))
+        configured = order_data.get("episodes", []) if isinstance(order_data, dict) else []
+    except Exception as exc:
+        print(
+            f"[WARN] '{order_path}' の読み込みに失敗しました ({exc})。辞書順で処理します。",
+            file=sys.stderr,
+        )
+        return [all_md_map[name] for name in sorted(all_md_map)], []
+
+    ordered_names: list[str] = []
+    seen: set[str] = set()
+    for name in configured:
+        if not isinstance(name, str) or name == "title.md" or name in seen:
+            continue
+        if name in all_md_map:
+            ordered_names.append(name)
+            seen.add(name)
+        else:
+            print(
+                f"[WARN] '{order_path}' に記載の '{name}' が '{src_dir}' に見つかりません。",
+                file=sys.stderr,
+            )
+
+    unlisted = sorted(name for name in all_md_map if name not in seen)
+    if unlisted:
+        if "99_epilogue.md" in ordered_names:
+            ep_idx = ordered_names.index("99_epilogue.md")
+            ordered_names[ep_idx:ep_idx] = unlisted
+        else:
+            ordered_names.extend(unlisted)
+
+    return [all_md_map[name] for name in ordered_names], unlisted
+
+
 def build(
     src_dir: Path,
     latest_dir: Path,
@@ -128,8 +178,13 @@ def build(
     else:
         print(f"[WARN] '{title_path}' が見つかりません。タイトルなしで処理を続行します。", file=sys.stderr)
 
-    # 2. title.md 以外の各エピソードファイルを辞書順で収集・処理
-    episode_files = sorted([f for f in src_dir.glob("*.md") if f.name != "title.md"])
+    # 2. title.md 以外の各エピソードファイルを book_order.json 順（未定義時は辞書順）で収集・処理
+    episode_files, unlisted_names = resolve_episode_files(src_dir)
+    for name in unlisted_names:
+        print(
+            f"[WARN] '{name}' は {BOOK_ORDER_FILENAME} に未登録のため自動配置されました。",
+            file=sys.stderr,
+        )
     if not episode_files and not combined_sections:
         print(f"[WARN] '{src_dir}' 内に Markdown ファイル（*.md）がありません。", file=sys.stderr)
         return 0
