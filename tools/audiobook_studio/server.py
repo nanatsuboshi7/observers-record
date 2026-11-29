@@ -20,7 +20,12 @@ from .core import (
     is_speakable_text,
     is_pure_english_text
 )
-from .tts_engine import get_engine
+from .tts_engine import (
+    get_engine,
+    get_available_engines,
+    AzureTTSEngine,
+    resolve_edge_fallback_voice,
+)
 from .audio_utils import get_audio_duration_ms
 from .exporter import export_chapter, sync_images
 from .state_manager import (
@@ -40,6 +45,26 @@ STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 
 # メモリ内チャプターキャッシュ
 _ALL_CHAPTERS_CACHE: Dict[str, Dict[str, Any]] = {}
+
+
+def _sanitize_voice_config(engine: str, voice: str) -> tuple[str, str]:
+    """Azure TTS が利用できない環境や Edge-TTS 指定時に、非対応ボイスを Nanami / Keita へフォールバックする"""
+    if engine == "azure-tts" and not AzureTTSEngine.is_available():
+        return "edge-tts", resolve_edge_fallback_voice(voice)
+    if engine == "edge-tts":
+        return "edge-tts", resolve_edge_fallback_voice(voice)
+    return engine, voice
+
+
+def _sanitize_presets(presets: Dict[str, Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+    sanitized: Dict[str, Dict[str, Any]] = {}
+    for k, v in presets.items():
+        item = dict(v)
+        eng, voc = _sanitize_voice_config(item.get("engine", "edge-tts"), item.get("voice", "ja-JP-NanamiNeural"))
+        item["engine"] = eng
+        item["voice"] = voc
+        sanitized[k] = item
+    return sanitized
 
 def get_all_chapters() -> Dict[str, Dict[str, Any]]:
     global _ALL_CHAPTERS_CACHE
@@ -88,6 +113,8 @@ class AudiobookStudioHandler(SimpleHTTPRequestHandler):
             self.handle_get_dictionary_affected(word)
         elif path == "/api/voice_presets":
             self.handle_get_voice_presets()
+        elif path == "/api/tts/engines":
+            self.handle_get_engines()
         elif path == "/api/tts/speakers":
             engine_name = query.get("engine", ["edge-tts"])[0]
             self.handle_get_speakers(engine_name)
@@ -103,6 +130,8 @@ class AudiobookStudioHandler(SimpleHTTPRequestHandler):
                 mime_type, _ = mimetypes.guess_type(file_path)
                 with open(file_path, "rb") as f:
                     data = f.read()
+                if data.startswith(b"RIFF"):
+                    mime_type = "audio/wav"
                 self.send_response(HTTPStatus.OK)
                 self.send_header("Content-Type", mime_type or "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(data)))
@@ -176,12 +205,12 @@ class AudiobookStudioHandler(SimpleHTTPRequestHandler):
             return
 
         dictionary = load_dictionary()
-        presets = load_voice_presets()
+        presets = _sanitize_presets(load_voice_presets())
         enriched_blocks = []
 
         for b in ch["blocks"]:
             raw_text = b["raw_text"]
-            cleaned = clean_text_for_tts(raw_text)
+            cleaned = clean_text_for_tts(raw_text, block_type=b["type"])
             dict_applied = apply_dictionary(cleaned, dictionary)
             category = classify_block_category(b["type"], raw_text)
             preset = presets.get(category, presets["narration"])
@@ -192,13 +221,16 @@ class AudiobookStudioHandler(SimpleHTTPRequestHandler):
             audio_file = state.get("audio_file")
             audio_text = state.get("audio_text", "")
             duration_ms = state.get("duration_ms", 0)
-            block_engine = state.get("engine") or preset["engine"]
-            block_voice = state.get("voice") or preset["voice"]
+            raw_engine = state.get("engine") or preset["engine"]
+            raw_voice = state.get("voice") or preset["voice"]
+            block_engine, block_voice = _sanitize_voice_config(raw_engine, raw_voice)
             block_speed = state.get("speed") if state.get("speed") is not None else preset["speed"]
 
-            if audio_file and not os.path.exists(os.path.join(CACHE_DIR, audio_file)):
-                audio_file = None
-                duration_ms = 0
+            if audio_file:
+                cached_p = os.path.join(CACHE_DIR, audio_file)
+                if not os.path.exists(cached_p) or os.path.getsize(cached_p) == 0:
+                    audio_file = None
+                    duration_ms = 0
 
             if not audio_file:
                 status = "unbuilt"
@@ -239,7 +271,7 @@ class AudiobookStudioHandler(SimpleHTTPRequestHandler):
         self.send_json(d)
 
     def handle_get_voice_presets(self):
-        presets = load_voice_presets()
+        presets = _sanitize_presets(load_voice_presets())
         self.send_json(presets)
 
     def handle_save_voice_presets(self, data: Dict[str, Any]):
@@ -268,7 +300,7 @@ class AudiobookStudioHandler(SimpleHTTPRequestHandler):
         for ch_id, ch in chapters_map.items():
             for b in ch["blocks"]:
                 raw_text = b["raw_text"]
-                cleaned = clean_text_for_tts(raw_text)
+                cleaned = clean_text_for_tts(raw_text, block_type=b["type"])
                 if is_pure_english_text(cleaned):
                     continue
                 if word not in raw_text and word not in cleaned:
@@ -340,6 +372,9 @@ class AudiobookStudioHandler(SimpleHTTPRequestHandler):
         clear_episode_audio(chapter_id)
         self.send_json({"status": "success"})
 
+    def handle_get_engines(self):
+        self.send_json(get_available_engines())
+
     def handle_get_speakers(self, engine_name: str):
         try:
             engine = get_engine(engine_name)
@@ -359,6 +394,12 @@ class AudiobookStudioHandler(SimpleHTTPRequestHandler):
         if not text or not block_id or not chapter_id:
             self.send_json({"error": "Invalid parameters"}, status=400)
             return
+
+        if engine_name == "azure-tts" and not AzureTTSEngine.is_available():
+            self.send_json({"error": "Azure TTS は現在の環境では利用できません"}, status=400)
+            return
+
+        engine_name, voice = _sanitize_voice_config(engine_name, voice)
 
         if not is_speakable_text(text):
             self.send_json({"error": "記号のみの段落は音声生成できません"}, status=400)
@@ -427,7 +468,10 @@ class AudiobookStudioHandler(SimpleHTTPRequestHandler):
             update_block_state(chapter_id, block_id, {
                 "audio_file": filename,
                 "audio_text": text,
-                "duration_ms": duration_ms
+                "duration_ms": duration_ms,
+                "engine": engine_name,
+                "voice": voice,
+                "speed": speed
             })
 
             results.append({
@@ -468,6 +512,8 @@ class AudiobookStudioHandler(SimpleHTTPRequestHandler):
 
         with open(filepath, "rb") as f:
             data = f.read()
+        if data.startswith(b"RIFF"):
+            mime_type = "audio/wav"
 
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", mime_type)

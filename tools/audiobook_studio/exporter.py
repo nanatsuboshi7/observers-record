@@ -27,7 +27,7 @@ def load_reader_config() -> Dict[str, Any]:
 
 def sync_images() -> int:
     """
-    src/images/ の表紙絵・挿絵を dist/audiobook/images/ へ同期する。
+    src/images/ の表紙絵・挿絵を dist/audiobook/data/images/ へ同期する。
     新規または更新されたファイルのみコピーし、コピーした件数を返す。
     """
     if not os.path.isdir(SRC_IMAGES_DIR):

@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>オムニバス短編集 〜 観察者の記録</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#18181b">
+  <link rel="apple-touch-icon" href="data/images/cover.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap');
+
+    .font-mincho {
+      font-family: 'Shippori Mincho', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+    }
+    .font-gothic {
+      font-family: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Meiryo', sans-serif;
+    }
+
+    body.theme-dark {
+      background-color: #121214;
+      color: #e4e4e7;
+    }
+    body.theme-dark .novel-card {
+      background-color: #18181b;
+      border-color: #27272a;
+    }
+    body.theme-dark .highlight-paragraph {
+      background-color: rgba(16, 185, 129, 0.14);
+      border-left: 3px solid #10b981;
+      padding-left: 0.75rem;
+      border-radius: 0 0.375rem 0.375rem 0;
+    }
+
+    body.theme-sepia {
+      background-color: #fbf0d9;
+      color: #3f362a;
+    }
+    body.theme-sepia .novel-card {
+      background-color: #f4e5c3;
+      border-color: #e6d3a7;
+    }
+    body.theme-sepia .highlight-paragraph {
+      background-color: rgba(180, 83, 9, 0.15);
+      border-left: 3px solid #b45309;
+      padding-left: 0.75rem;
+      border-radius: 0 0.375rem 0.375rem 0;
+    }
+
+    body.theme-light {
+      background-color: #fafafa;
+      color: #18181b;
+    }
+    body.theme-light .novel-card {
+      background-color: #ffffff;
+      border-color: #e4e4e7;
+    }
+    body.theme-light .highlight-paragraph {
+      background-color: rgba(5, 150, 105, 0.12);
+      border-left: 3px solid #059669;
+      padding-left: 0.75rem;
+      border-radius: 0 0.375rem 0.375rem 0;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(150, 150, 150, 0.3); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(150, 150, 150, 0.5); }
+  </style>
+</head>
+<body class="theme-dark h-screen overflow-hidden flex flex-col font-mincho transition-colors duration-300 select-text">
+
+  <!-- 1. トップヘッダー (固定高さ) -->
+  <header class="novel-card shrink-0 z-30 border-b px-4 py-2.5 flex items-center justify-between gap-3 shadow-sm transition-colors duration-300">
+    <div class="flex items-center gap-3 min-w-0 flex-1">
+      <!-- 目次トグルボタン -->
+      <button id="toggleTocBtn" class="p-2 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition flex items-center gap-1.5 shrink-0" title="目次の表示/非表示">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+        <span class="hidden sm:inline text-xs font-gothic font-medium">目次</span>
+      </button>
+
+      <div class="leading-tight min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-3">
+        <h1 class="text-xs sm:text-base font-gothic font-bold opacity-75 truncate max-w-[200px] sm:max-w-none shrink-0" id="bookTitleDisplay">
+          オムニバス短編集 〜 観察者の記録
+        </h1>
+        <span class="hidden sm:inline opacity-30 font-gothic shrink-0">/</span>
+        <p class="text-xs sm:text-lg font-bold truncate max-w-[220px] sm:max-w-none text-emerald-400" id="currentChapterTitle">
+          読み込み中...
+        </p>
+      </div>
+    </div>
+
+    <!-- 表示設定ボタン -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="toggleSettingsBtn" class="p-2 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition text-sm font-gothic font-medium flex items-center gap-1">
+        Aa
+      </button>
+    </div>
+  </header>
+
+  <!-- 表示設定ポップアップ -->
+  <div id="settingsPanel" class="hidden absolute top-14 right-4 z-50 novel-card border p-4 rounded-xl shadow-2xl w-72 flex flex-col gap-4 font-gothic text-xs">
+    <div>
+      <label class="font-bold opacity-75 block mb-2">背景テーマ</label>
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="setTheme('dark')" class="py-2 rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-200 font-medium text-center">ダーク</button>
+        <button onclick="setTheme('sepia')" class="py-2 rounded-lg border border-amber-300 bg-[#f4e5c3] text-[#3f362a] font-medium text-center">セピア</button>
+        <button onclick="setTheme('light')" class="py-2 rounded-lg border border-zinc-300 bg-white text-zinc-900 font-medium text-center">ライト</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="flex justify-between items-center mb-2">
+        <span class="font-bold opacity-75">文字サイズ</span>
+        <span id="fontSizeDisplay" class="font-mono">18px</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="changeFontSize(-1)" class="w-8 h-8 rounded border flex items-center justify-center font-bold">A-</button>
+        <input type="range" id="fontSizeSlider" min="14" max="26" value="18" class="flex-1 accent-emerald-500 cursor-pointer">
+        <button onclick="changeFontSize(1)" class="w-8 h-8 rounded border flex items-center justify-center font-bold">A+</button>
+      </div>
+    </div>
+
+    <div>
+      <label class="font-bold opacity-75 block mb-2">書体</label>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="setFontFamily('mincho')" id="btnFontMincho" class="py-1.5 rounded-lg border font-mincho text-center font-bold">明朝体</button>
+        <button onclick="setFontFamily('gothic')" id="btnFontGothic" class="py-1.5 rounded-lg border font-gothic text-center">ゴシック</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 中央メインエリア (目次サイドバー + 本文エリア、下部バーと絶対に重ならない構造) -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- 目次サイドバー (PCでは左側に常時並び、モバイルではドロワー) -->
+    <aside id="tocSidebar" class="novel-card border-r w-72 shrink-0 flex flex-col h-full overflow-hidden transition-all duration-300
+      hidden md:flex
+      max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:shadow-2xl">
+      
+      <div class="p-3 border-b flex items-center justify-between font-gothic shrink-0">
+        <h2 class="font-bold text-xs flex items-center gap-1.5">
+          <span>📖</span> 目次
+        </h2>
+        <button id="closeTocMobileBtn" class="md:hidden p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 text-sm">✕</button>
+      </div>
+
+      <!-- 目次リスト (独立スクロール) -->
+      <div class="flex-1 overflow-y-auto p-2.5 space-y-1 font-gothic text-xs" id="tocList">
+        <!-- JSで「表紙」および章一覧を挿入 -->
+      </div>
+    </aside>
+
+    <!-- モバイル用バックドロップ -->
+    <div id="tocBackdrop" class="hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden"></div>
+
+    <!-- 本文スクロール領域 (独立スクロール) -->
+    <main id="mainScrollContainer" class="flex-1 h-full overflow-y-auto px-5 sm:px-10 py-8 scroll-smooth">
+      <div class="max-w-2xl mx-auto w-full pb-16 text-justify leading-relaxed transition-all" id="readerContainer" style="font-size: 18px;">
+        <!-- 表紙または本文・見出し・挿絵がJSで挿入される -->
+      </div>
+    </main>
+
+  </div>
+
+  <!-- 3. 下部オーディオコントロールバー (固定高さ・目次と重ならない) -->
+  <footer class="novel-card shrink-0 z-30 border-t px-4 py-3 shadow-lg transition-colors duration-300">
+    <div class="max-w-3xl mx-auto flex flex-col gap-2 font-gothic">
+      <!-- シークバー & 時間表示 -->
+      <div class="flex items-center gap-3 text-[11px] font-mono opacity-80">
+        <span id="currentTimeDisplay" class="w-10 text-right">00:00</span>
+        <input type="range" id="audioProgress" min="0" max="100" value="0" step="0.1"
+          class="flex-1 h-1.5 bg-black/20 dark:bg-white/20 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+        <span id="totalTimeDisplay" class="w-10">00:00</span>
+      </div>
+
+      <!-- 操作ボタン群 -->
+      <div class="flex items-center justify-between">
+        <!-- 再生速度コントロール（アップ・ダウン式） -->
+        <div class="flex items-center bg-black/10 dark:bg-white/10 rounded-lg border border-black/10 dark:border-white/10 p-0.5 text-xs font-mono">
+          <button id="speedDownBtn" class="w-6 h-6 flex items-center justify-center font-bold hover:bg-black/10 dark:hover:bg-white/10 rounded transition" title="速度を下げる">
+            －
+          </button>
+          <span id="speedDisplay" class="w-11 text-center font-bold">1.2x</span>
+          <button id="speedUpBtn" class="w-6 h-6 flex items-center justify-center font-bold hover:bg-black/10 dark:hover:bg-white/10 rounded transition" title="速度を上げる">
+            ＋
+          </button>
+        </div>
+
+        <!-- メイン再生操作 -->
+        <div class="flex items-center gap-3 sm:gap-5">
+          <button onclick="seekRelative(-10)" class="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition text-xs sm:text-sm font-bold opacity-80" title="10秒戻る">
+            ↺ 10
+          </button>
+
+          <button id="playPauseBtn" class="w-11 h-11 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center shadow-lg transition transform active:scale-95 text-lg">
+            ▶
+          </button>
+
+          <button onclick="seekRelative(30)" class="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition text-xs sm:text-sm font-bold opacity-80" title="30秒進む">
+            30 ↻
+          </button>
+        </div>
+
+        <!-- 自動スクロール追従 ON/OFF -->
+        <button id="autoScrollToggle" class="text-[11px] px-2.5 py-1.5 rounded-md border border-black/10 dark:border-white/10 font-medium flex items-center gap-1.5 opacity-80 hover:opacity-100 transition" title="音声に合わせて自動スクロール">
+          <span>追従</span>
+          <span id="autoScrollIndicator" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- オーディオ要素 -->
+  <audio id="audioElement" preload="metadata"></audio>
+
+  <!-- file:// 直接起動用のデータバンドル（スタジオの配布データ出力で自動生成される） -->
+  <script src="data/book_bundle.js"></script>
+
+  <script>
+    let bookManifest = null;
+    let coverChapter = null; // 作品タイトル読み上げ用チャプター (00_cover)
+    let episodesList = []; // エピソード単位にグルーピングされた目次リスト
+    let currentEpisode = null; // null の場合は「表紙ビュー」
+    let currentEpisodeChaptersData = {}; // { [chapterId]: chapterData }
+    let currentChapter = null;
+    let currentChapterIndexInEpisode = -1;
+    let currentChapterData = null;
+    let autoScrollEnabled = true;
+    let currentSectionIndex = -1;
+    let currentPlaybackRate = 1.2;
+
+    const audio = document.getElementById("audioElement");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const audioProgress = document.getElementById("audioProgress");
+    const currentTimeDisplay = document.getElementById("currentTimeDisplay");
+    const totalTimeDisplay = document.getElementById("totalTimeDisplay");
+    const speedDisplay = document.getElementById("speedDisplay");
+    const tocSidebar = document.getElementById("tocSidebar");
+    const tocBackdrop = document.getElementById("tocBackdrop");
+
+    async function init() {
+      if (window.location.protocol.startsWith("http")) {
+        await clearOldCaches();
+        registerServiceWorker();
+      }
+      setupEventListeners();
+      setSpeed(currentPlaybackRate);
+      setupMediaSession();
+      await loadBookManifest();
+    }
+
+    // 古い Service Worker キャッシュを強制クリア
+    async function clearOldCaches() {
+      if ("caches" in window) {
+        try {
+          const keys = await caches.keys();
+          for (const key of keys) {
+            if (key !== "audiobook-v3") {
+              await caches.delete(key);
+            }
+          }
+        } catch (e) {
+          console.warn("Cache clear skipped:", e);
+        }
+      }
+    }
+
+    function registerServiceWorker() {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").then((reg) => {
+          reg.update();
+        }).catch((err) => {
+          console.warn("Service Worker 登録スキップ:", err);
+        });
+      }
+    }
+
+    function setupEventListeners() {
+      playPauseBtn.addEventListener("click", togglePlay);
+      audio.addEventListener("play", () => {
+        playPauseBtn.textContent = "⏸";
+        updateMediaSessionPlaybackState("playing");
+      });
+      audio.addEventListener("pause", () => {
+        playPauseBtn.textContent = "▶";
+        updateMediaSessionPlaybackState("paused");
+      });
+      audio.addEventListener("timeupdate", onTimeUpdate);
+      audio.addEventListener("loadedmetadata", onMetadataLoaded);
+      audio.addEventListener("ended", onAudioEnded);
+
+      audioProgress.addEventListener("input", (e) => {
+        const pct = parseFloat(e.target.value) / 100;
+        if (audio.duration) {
+          audio.currentTime = pct * audio.duration;
+        }
+      });
+
+      // 再生速度アップ・ダウン (0.5x 〜 2.5x, 0.1刻み)
+      document.getElementById("speedUpBtn").addEventListener("click", () => {
+        setSpeed(Math.min(2.5, currentPlaybackRate + 0.1));
+      });
+      document.getElementById("speedDownBtn").addEventListener("click", () => {
+        setSpeed(Math.max(0.5, currentPlaybackRate - 0.1));
+      });
+
+      // 目次トグル
+      document.getElementById("toggleTocBtn").addEventListener("click", toggleToc);
+      document.getElementById("closeTocMobileBtn").addEventListener("click", hideTocMobile);
+      tocBackdrop.addEventListener("click", hideTocMobile);
+
+      // 設定パネル開閉
+      document.getElementById("toggleSettingsBtn").addEventListener("click", () => {
+        document.getElementById("settingsPanel").classList.toggle("hidden");
+      });
+
+      document.getElementById("fontSizeSlider").addEventListener("input", (e) => {
+        setFontSize(e.target.value);
+      });
+
+      document.getElementById("autoScrollToggle").addEventListener("click", () => {
+        autoScrollEnabled = !autoScrollEnabled;
+        const ind = document.getElementById("autoScrollIndicator");
+        ind.className = autoScrollEnabled ? "w-2 h-2 rounded-full bg-emerald-500" : "w-2 h-2 rounded-full bg-zinc-500";
+      });
+    }
+
+    function setSpeed(spd) {
+      currentPlaybackRate = Math.round(spd * 10) / 10;
+      audio.playbackRate = currentPlaybackRate;
+      speedDisplay.textContent = `${currentPlaybackRate.toFixed(1)}x`;
+    }
+
+    function toggleToc() {
+      if (window.innerWidth >= 768) {
+        tocSidebar.classList.toggle("md:flex");
+      } else {
+        tocSidebar.classList.remove("hidden");
+        tocBackdrop.classList.remove("hidden");
+      }
+    }
+
+    function hideTocMobile() {
+      if (window.innerWidth < 768) {
+        tocSidebar.classList.add("hidden");
+        tocBackdrop.classList.add("hidden");
+      }
+    }
+
+    let pendingSeekTime = null;
+
+    async function loadBookManifest() {
+      try {
+        if (window.location.protocol === "file:" && window.__AUDIOBOOK_BUNDLE__?.book) {
+          bookManifest = window.__AUDIOBOOK_BUNDLE__.book;
+        } else {
+          // キャッシュバスター付きで最新の book.json を取得
+          const res = await fetch(`book.json?t=${Date.now()}`, { cache: "no-store" });
+          bookManifest = await res.json();
+        }
+      } catch (err) {
+        if (window.__AUDIOBOOK_BUNDLE__?.book) {
+          bookManifest = window.__AUDIOBOOK_BUNDLE__.book;
+        } else {
+          console.error("book.json の読み込みに失敗しました:", err);
+        }
+      }
+
+      if (bookManifest) {
+        const defaultRate = parseFloat(bookManifest.reader_config?.default_playback_rate);
+        if (!isNaN(defaultRate) && defaultRate >= 0.5 && defaultRate <= 2.5) {
+          setSpeed(defaultRate);
+        }
+        document.getElementById("bookTitleDisplay").textContent = bookManifest.title || "オムニバス短編集 〜 観察者の記録";
+        const allChapters = bookManifest.chapters || [];
+        coverChapter = allChapters.find((ch) => ch.id === "00_cover") || null;
+        episodesList = groupEpisodes(allChapters.filter((ch) => ch.id !== "00_cover"));
+        renderToc();
+        // 初期表示は「表紙ビュー」を表示
+        showCoverView();
+      }
+    }
+
+    // chapters をエピソード（各話）単位にグルーピング
+    function groupEpisodes(chapters) {
+      const episodes = [];
+      let currentEp = null;
+
+      chapters.forEach((ch) => {
+        let epTitle = ch.title;
+        let chTitle = null;
+
+        if (ch.title.includes(" - ")) {
+          const parts = ch.title.split(" - ");
+          epTitle = parts[0].trim();
+          chTitle = parts.slice(1).join(" - ").trim();
+        }
+
+        if (!currentEp || currentEp.epTitle !== epTitle) {
+          const epId = ch.id.replace(/_ch\d+$/, "");
+          currentEp = {
+            epId,
+            epTitle,
+            illustration: ch.illustration || null,
+            totalDurationMs: 0,
+            chapters: []
+          };
+          episodes.push(currentEp);
+        }
+
+        if (!currentEp.illustration && ch.illustration) {
+          currentEp.illustration = ch.illustration;
+        }
+        currentEp.totalDurationMs += (ch.duration_ms || 0);
+        currentEp.chapters.push({
+          ...ch,
+          chTitle
+        });
+      });
+
+      return episodes;
+    }
+
+    // 目次の階層レンダリング（表紙 ＋ 各話タイトル ＞ 章）
+    function renderToc() {
+      const list = document.getElementById("tocList");
+      list.innerHTML = "";
+
+      // 1. 表紙アイテム（目次の時間表示は作品全体の合計再生時間）
+      const coverBtn = document.createElement("button");
+      const isCoverActive = currentEpisode === null;
+      const totalBookDurationMs =
+        (coverChapter ? (coverChapter.duration_ms || 0) : 0) +
+        episodesList.reduce((sum, ep) => sum + (ep.totalDurationMs || 0), 0);
+      const coverDurationHtml = totalBookDurationMs > 0
+        ? `<span class="text-[10px] opacity-60 font-mono ml-auto shrink-0" title="作品全体の合計時間">${formatTime(totalBookDurationMs / 1000)}</span>`
+        : "";
+      coverBtn.className = `w-full text-left p-2 rounded-lg transition flex items-center gap-2.5 mb-2 ${
+        isCoverActive ? "bg-emerald-600/20 text-emerald-400 font-bold border border-emerald-500/30" : "hover:bg-black/10 dark:hover:bg-white/10 opacity-85"
+      }`;
+      coverBtn.innerHTML = `
+        <img src="data/images/cover.png" alt="表紙" class="w-8 h-10 object-cover rounded shadow-sm border border-white/10 shrink-0">
+        <div class="truncate flex-1 min-w-0">
+          <div class="text-xs font-bold truncate">表紙</div>
+          <div class="text-[10px] opacity-60">作品タイトル</div>
+        </div>
+        ${coverDurationHtml}
+      `;
+      coverBtn.addEventListener("click", () => {
+        hideTocMobile();
+        showCoverView();
+      });
+      list.appendChild(coverBtn);
+
+      if (!episodesList.length) return;
+
+      // 2. エピソード＆チャプター一覧
+      episodesList.forEach((ep) => {
+        const isEpActive = currentEpisode && currentEpisode.epId === ep.epId;
+        const isSingleUnit = ep.chapters.length === 1 && !ep.chapters[0].chTitle;
+
+        if (isSingleUnit) {
+          const ch = ep.chapters[0];
+          const isActive = currentChapter && currentChapter.id === ch.id;
+          const btn = document.createElement("button");
+          btn.id = `toc_btn_${ch.id}`;
+          btn.className = `w-full text-left py-2 px-3 rounded-lg transition flex items-center justify-between mt-1 ${
+            isActive ? "bg-emerald-600/20 text-emerald-400 font-bold border border-emerald-500/30" : "hover:bg-black/10 dark:hover:bg-white/10 opacity-85"
+          }`;
+          btn.innerHTML = `
+            <span class="truncate text-xs font-bold">${escapeHtml(ep.epTitle)}</span>
+            <span class="text-[10px] opacity-60 font-mono ml-2 shrink-0">${formatTime((ep.totalDurationMs || 0) / 1000)}</span>
+          `;
+          btn.addEventListener("click", () => {
+            hideTocMobile();
+            loadEpisode(ep, 0, { scrollToTop: true });
+          });
+          list.appendChild(btn);
+          return;
+        }
+
+        // 複数章があるエピソード：各話タイトル自体をクリック可能に
+        const epBtn = document.createElement("button");
+        epBtn.id = `toc_ep_${ep.epId}`;
+        epBtn.className = `w-full text-left px-2.5 py-2 rounded-lg transition flex items-center justify-between border-t border-black/10 dark:border-white/10 mt-2 pt-2.5 ${
+          isEpActive ? "text-emerald-400 font-bold bg-emerald-600/10" : "opacity-80 hover:opacity-100 hover:bg-black/10 dark:hover:bg-white/10 font-bold"
+        }`;
+        epBtn.innerHTML = `
+          <span class="truncate text-xs">${escapeHtml(ep.epTitle)}</span>
+          <span class="text-[10px] opacity-60 font-mono ml-2 shrink-0">${formatTime((ep.totalDurationMs || 0) / 1000)}</span>
+        `;
+        epBtn.addEventListener("click", () => {
+          hideTocMobile();
+          loadEpisode(ep, 0, { scrollToTop: true });
+        });
+        list.appendChild(epBtn);
+
+        // 配下の各章ボタン
+        ep.chapters.forEach((ch, chIdx) => {
+          const isActive = currentChapter && currentChapter.id === ch.id;
+          const btn = document.createElement("button");
+          btn.id = `toc_btn_${ch.id}`;
+          btn.className = `w-full text-left py-1.5 px-3 pl-5 rounded-lg transition flex items-center justify-between ${
+            isActive ? "bg-emerald-600/20 text-emerald-400 font-bold border border-emerald-500/30" : "hover:bg-black/10 dark:hover:bg-white/10 opacity-75"
+          }`;
+          btn.innerHTML = `
+            <span class="truncate text-xs">${escapeHtml(ch.chTitle || ch.title)}</span>
+            <span class="text-[10px] opacity-60 font-mono ml-2 shrink-0">${formatTime((ch.duration_ms || 0) / 1000)}</span>
+          `;
+          btn.addEventListener("click", () => {
+            hideTocMobile();
+            loadEpisode(ep, chIdx, { scrollToChapter: true });
+          });
+          list.appendChild(btn);
+        });
+      });
+    }
+
+    // 表紙ビューの表示
+    function showCoverView() {
+      currentEpisode = null;
+      currentEpisodeChaptersData = {};
+      currentChapter = coverChapter;
+      currentChapterIndexInEpisode = -1;
+      currentChapterData = null;
+      currentSectionIndex = -1;
+      pendingSeekTime = null;
+      audio.pause();
+      document.getElementById("currentChapterTitle").textContent = "表紙";
+      renderToc();
+
+      if (coverChapter) {
+        audio.src = window.location.protocol === "file:" ? coverChapter.audio_file : `${coverChapter.audio_file}?t=${Date.now()}`;
+        audio.load();
+        audio.playbackRate = currentPlaybackRate;
+        playPauseBtn.textContent = "▶";
+        updateMediaSessionMetadata(coverChapter);
+      } else {
+        audio.removeAttribute("src");
+        audio.load();
+        playPauseBtn.textContent = "▶";
+        currentTimeDisplay.textContent = "00:00";
+        totalTimeDisplay.textContent = "00:00";
+        audioProgress.value = 0;
+      }
+
+      const container = document.getElementById("readerContainer");
+      const firstEpisode = episodesList?.[0];
+      const coverImageSrc = coverChapter?.illustration || "data/images/cover.png";
+
+      container.innerHTML = `
+        <div class="flex flex-col items-center text-center py-4 space-y-6 select-none">
+          <h2 id="coverTitleHeading" class="text-xl sm:text-2xl font-bold font-gothic tracking-wide border-b pb-3 px-4 ${coverChapter ? "cursor-pointer hover:text-emerald-400 transition" : ""}">${escapeHtml(bookManifest?.title || "オムニバス短編集 〜 観察者の記録")}</h2>
+
+          <div class="p-1.5 bg-black/10 dark:bg-white/5 rounded-2xl border border-black/10 dark:border-white/10 shadow-2xl max-w-sm w-full">
+            <img src="${escapeHtml(coverImageSrc)}" alt="${escapeHtml(bookManifest?.title || "表紙")}" class="w-full rounded-xl object-contain mx-auto shadow">
+          </div>
+
+          ${(coverChapter || firstEpisode) ? `
+            <button id="startFirstChapterBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-gothic font-bold text-sm px-6 py-3 rounded-full shadow-lg transition transform active:scale-95 flex items-center gap-2">
+              <span>▶ 本編を聴き始める（${escapeHtml(coverChapter ? (bookManifest?.title || "作品タイトル") : firstEpisode.epTitle)}）</span>
+            </button>
+          ` : `
+            <p class="text-xs opacity-50 font-gothic">※スタジオツールから配布データを出力すると、ここに章が追加されます。</p>
+          `}
+        </div>
+      `;
+
+      if (coverChapter) {
+        const playCover = () => {
+          audio.currentTime = 0;
+          audio.play().catch(() => {});
+        };
+        document.getElementById("coverTitleHeading").addEventListener("click", playCover);
+        document.getElementById("startFirstChapterBtn").addEventListener("click", playCover);
+      } else if (firstEpisode) {
+        document.getElementById("startFirstChapterBtn").addEventListener("click", () => {
+          loadEpisode(firstEpisode, 0, { autoPlay: true, scrollToTop: true });
+        });
+      }
+      document.getElementById("mainScrollContainer").scrollTop = 0;
+    }
+
+    async function fetchChapterJson(ch) {
+      const isFileProtocol = window.location.protocol === "file:";
+      try {
+        if (isFileProtocol && window.__AUDIOBOOK_BUNDLE__?.chapters?.[ch.id]) {
+          return window.__AUDIOBOOK_BUNDLE__.chapters[ch.id];
+        }
+        const res = await fetch(`${ch.data_file}?t=${Date.now()}`, { cache: "no-store" });
+        return await res.json();
+      } catch (err) {
+        if (window.__AUDIOBOOK_BUNDLE__?.chapters?.[ch.id]) {
+          return window.__AUDIOBOOK_BUNDLE__.chapters[ch.id];
+        }
+        console.error("チャプターデータの読み込みに失敗:", ch.id, err);
+        return null;
+      }
+    }
+
+    function scrollToChapterAnchor(chapterId, instant = false) {
+      const scrollEl = document.getElementById("mainScrollContainer");
+      const anchor = document.getElementById(`chapter_anchor_${chapterId}`);
+      if (!scrollEl || !anchor) return;
+      const containerRect = scrollEl.getBoundingClientRect();
+      const anchorRect = anchor.getBoundingClientRect();
+      const targetTop = Math.max(0, scrollEl.scrollTop + (anchorRect.top - containerRect.top));
+      scrollEl.scrollTo({
+        top: targetTop,
+        behavior: instant ? "instant" : "smooth"
+      });
+    }
+
+    // エピソード全体を読み込み、本文に「各話タイトル＋挿絵＋各章」を連続表示
+    async function loadEpisode(ep, chapterIdx = 0, options = {}) {
+      const isSameEpisode = currentEpisode && currentEpisode.epId === ep.epId;
+
+      if (!isSameEpisode) {
+        currentEpisode = ep;
+        currentEpisodeChaptersData = {};
+
+        const loadedList = await Promise.all(ep.chapters.map((ch) => fetchChapterJson(ch)));
+        ep.chapters.forEach((ch, idx) => {
+          if (loadedList[idx]) {
+            currentEpisodeChaptersData[ch.id] = loadedList[idx];
+          }
+        });
+
+        renderEpisodeContent(ep);
+      }
+
+      switchActiveChapterInEpisode(chapterIdx, { ...options, isNewEpisode: !isSameEpisode });
+    }
+
+    function switchActiveChapterInEpisode(chapterIdx, options = {}) {
+      if (!currentEpisode || !currentEpisode.chapters[chapterIdx]) return;
+
+      const ch = currentEpisode.chapters[chapterIdx];
+      const isSameChapter = currentChapter && currentChapter.id === ch.id;
+
+      if (!isSameChapter) {
+        updateActiveSection(-1);
+        currentChapter = ch;
+        currentChapterIndexInEpisode = chapterIdx;
+        currentChapterData = currentEpisodeChaptersData[ch.id] || null;
+        currentSectionIndex = -1;
+
+        document.getElementById("currentChapterTitle").textContent = ch.title;
+        renderToc();
+
+        audio.src = window.location.protocol === "file:" ? ch.audio_file : `${ch.audio_file}?t=${Date.now()}`;
+        audio.load();
+        audio.playbackRate = currentPlaybackRate;
+        playPauseBtn.textContent = "▶";
+        updateMediaSessionMetadata(ch);
+      }
+
+      if (options.seekSec !== undefined && options.seekSec !== null) {
+        if (audio.readyState >= 1) {
+          audio.currentTime = options.seekSec;
+          pendingSeekTime = null;
+        } else {
+          pendingSeekTime = options.seekSec;
+        }
+      } else if (!isSameChapter) {
+        pendingSeekTime = null;
+      }
+
+      if (options.scrollToTop) {
+        const scrollEl = document.getElementById("mainScrollContainer");
+        scrollEl.scrollTo({ top: 0, behavior: options.isNewEpisode ? "instant" : "smooth" });
+      } else if (options.scrollToChapter) {
+        const targetChapterId = ch.id;
+        const instant = Boolean(options.isNewEpisode);
+        requestAnimationFrame(() => {
+          if (currentChapter?.id !== targetChapterId) return;
+          scrollToChapterAnchor(targetChapterId, instant);
+
+          // 挿絵などの画像が未読み込みの場合、読み込み完了によるレイアウトシフト後に位置を補正
+          if (options.isNewEpisode) {
+            const pendingImgs = Array.from(document.querySelectorAll("#readerContainer img")).filter(
+              (img) => !img.complete
+            );
+            pendingImgs.forEach((img) => {
+              const resync = () => {
+                if (currentChapter?.id === targetChapterId && audio.paused) {
+                  requestAnimationFrame(() => scrollToChapterAnchor(targetChapterId, true));
+                }
+              };
+              img.addEventListener("load", resync, { once: true });
+              img.addEventListener("error", resync, { once: true });
+            });
+          }
+        });
+      }
+
+      if (options.autoPlay) {
+        audio.play().catch(() => {});
+      }
+    }
+
+    function renderEpisodeContent(ep) {
+      const container = document.getElementById("readerContainer");
+      container.innerHTML = "";
+      if (!ep || !ep.chapters.length) return;
+
+      const firstCh = ep.chapters[0];
+      const firstChData = currentEpisodeChaptersData[firstCh.id];
+      const firstSection = firstChData?.sections?.[0];
+      const hasH2InFirstChapter = firstSection && firstSection.type === "h2";
+      const illustration = ep.illustration || firstChData?.illustration;
+      let illustrationInserted = false;
+
+      function createIllustrationElement(src) {
+        const imgWrap = document.createElement("div");
+        imgWrap.className = "my-6 text-center select-none";
+        imgWrap.innerHTML = `
+          <div class="inline-block p-1.5 bg-black/10 dark:bg-white/5 rounded-2xl border border-black/10 dark:border-white/10 shadow-xl max-w-full">
+            <img src="${escapeHtml(src)}" alt="挿絵" 
+              class="rounded-xl max-h-[380px] mx-auto object-contain">
+          </div>
+        `;
+        return imgWrap;
+      }
+
+      // 既存データ等で第1章の先頭に h2 が含まれない場合は、各話タイトルを静的見出しとして表示
+      if (!hasH2InFirstChapter) {
+        const epTitleEl = document.createElement("h2");
+        epTitleEl.className = "font-bold text-xl sm:text-2xl mt-2 mb-4 border-b pb-2 font-gothic";
+        epTitleEl.textContent = ep.epTitle;
+        container.appendChild(epTitleEl);
+
+        if (illustration) {
+          container.appendChild(createIllustrationElement(illustration));
+          illustrationInserted = true;
+        }
+      }
+
+      // エピソード内の全章を順番に描画
+      ep.chapters.forEach((ch, chIdx) => {
+        const chData = currentEpisodeChaptersData[ch.id];
+        if (!chData || !chData.sections) return;
+
+        const anchor = document.createElement("div");
+        anchor.id = `chapter_anchor_${ch.id}`;
+        anchor.className = chIdx > 0 ? "pt-6" : "";
+        container.appendChild(anchor);
+
+        chData.sections.forEach((sec, secIdx) => {
+          const rawText = sec.text || "";
+          const isLegacyCodeFence = rawText.trim().startsWith("```") && rawText.trim().endsWith("```");
+          const isPre = sec.type === "pre" || sec.type === "code" || isLegacyCodeFence;
+
+          if (isPre) {
+            const pre = document.createElement("pre");
+            pre.id = `sec_${ch.id}__${sec.id}`;
+            pre.dataset.chapterIndex = chIdx;
+            pre.dataset.index = secIdx;
+            pre.className = "novel-section my-5 p-4 rounded-xl bg-black/10 dark:bg-black/40 border border-black/15 dark:border-white/10 font-mono text-xs sm:text-sm leading-relaxed whitespace-pre-wrap overflow-x-auto cursor-pointer transition-all duration-300";
+            const cleanCode = rawText.replace(/^```\w*\s*\n?/, "").replace(/\n?```\s*$/, "");
+            pre.textContent = cleanCode;
+            pre.addEventListener("click", () => jumpToChapterSection(chIdx, secIdx));
+            container.appendChild(pre);
+            return;
+          }
+
+          const el = document.createElement("div");
+          el.id = `sec_${ch.id}__${sec.id}`;
+          el.className = "novel-section py-2 transition-all duration-300 rounded";
+          el.dataset.chapterIndex = chIdx;
+          el.dataset.index = secIdx;
+
+          if (sec.type === "h2") {
+            el.className += " font-bold text-xl sm:text-2xl mt-2 mb-4 border-b pb-2 font-gothic cursor-pointer";
+            el.textContent = sec.text;
+            el.addEventListener("click", () => jumpToChapterSection(chIdx, secIdx));
+          } else if (sec.type === "h3") {
+            el.className += " font-bold text-lg sm:text-xl mt-4 mb-3 border-b pb-2 font-gothic opacity-95 cursor-pointer";
+            el.textContent = sec.text;
+            el.addEventListener("click", () => jumpToChapterSection(chIdx, secIdx));
+          } else if (sec.type === "h4") {
+            el.className += " font-bold text-base sm:text-lg mt-3 mb-2 font-gothic opacity-90 cursor-pointer";
+            el.textContent = sec.text;
+            el.addEventListener("click", () => jumpToChapterSection(chIdx, secIdx));
+          } else {
+            el.className += " mb-3 indent-4 cursor-pointer";
+            el.textContent = sec.text;
+            el.addEventListener("click", () => jumpToChapterSection(chIdx, secIdx));
+          }
+
+          container.appendChild(el);
+
+          // h2 が含まれるデータの場合は、その直下に挿絵を配置
+          if (!illustrationInserted && illustration && chIdx === 0 && sec.type === "h2") {
+            container.appendChild(createIllustrationElement(illustration));
+            illustrationInserted = true;
+          }
+        });
+      });
+    }
+
+    function jumpToChapterSection(chIdx, secIdx) {
+      if (!currentEpisode || !currentEpisode.chapters[chIdx]) return;
+      const targetCh = currentEpisode.chapters[chIdx];
+      const targetData = currentEpisodeChaptersData[targetCh.id];
+      if (!targetData || !targetData.sections[secIdx]) return;
+
+      const sec = targetData.sections[secIdx];
+      const targetSecTime = sec.start_ms / 1000;
+
+      if (!currentChapter || currentChapter.id !== targetCh.id) {
+        switchActiveChapterInEpisode(chIdx, { autoPlay: true, seekSec: targetSecTime });
+      } else {
+        audio.currentTime = targetSecTime;
+        if (audio.paused) {
+          audio.play();
+        }
+      }
+    }
+
+    function togglePlay() {
+      if (!currentEpisode) {
+        if (coverChapter) {
+          if (audio.paused) {
+            audio.play().catch(() => {});
+          } else {
+            audio.pause();
+          }
+          return;
+        }
+        if (episodesList?.length > 0) {
+          loadEpisode(episodesList[0], 0, { autoPlay: true, scrollToTop: true });
+          return;
+        }
+      }
+      if (audio.paused) {
+        audio.play();
+      } else {
+        audio.pause();
+      }
+    }
+
+    function seekRelative(sec) {
+      audio.currentTime = Math.max(0, Math.min(audio.duration || 0, audio.currentTime + sec));
+    }
+
+    function onTimeUpdate() {
+      const currentMs = Math.round(audio.currentTime * 1000);
+      currentTimeDisplay.textContent = formatTime(audio.currentTime);
+
+      if (audio.duration) {
+        audioProgress.value = (audio.currentTime / audio.duration) * 100;
+      }
+
+      if (!currentChapterData || !currentChapterData.sections) return;
+      const sections = currentChapterData.sections;
+
+      let activeIndex = -1;
+      for (let i = 0; i < sections.length; i++) {
+        if (currentMs >= sections[i].start_ms && currentMs < sections[i].end_ms) {
+          activeIndex = i;
+          break;
+        }
+      }
+
+      if (activeIndex !== -1 && activeIndex !== currentSectionIndex) {
+        updateActiveSection(activeIndex);
+      }
+    }
+
+    function updateActiveSection(idx) {
+      if (currentSectionIndex !== -1 && currentChapter && currentChapterData?.sections?.[currentSectionIndex]) {
+        const prevSec = currentChapterData.sections[currentSectionIndex];
+        const prevEl = document.getElementById(`sec_${currentChapter.id}__${prevSec.id}`);
+        if (prevEl) prevEl.classList.remove("highlight-paragraph");
+      }
+
+      currentSectionIndex = idx;
+
+      if (idx !== -1 && currentChapter && currentChapterData?.sections?.[idx]) {
+        const curSec = currentChapterData.sections[idx];
+        const curEl = document.getElementById(`sec_${currentChapter.id}__${curSec.id}`);
+        if (curEl) {
+          curEl.classList.add("highlight-paragraph");
+
+          if (autoScrollEnabled && !audio.paused) {
+            curEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
+      }
+    }
+
+    function onMetadataLoaded() {
+      totalTimeDisplay.textContent = formatTime(audio.duration || 0);
+      if (pendingSeekTime !== null) {
+        audio.currentTime = pendingSeekTime;
+        pendingSeekTime = null;
+      }
+    }
+
+    // 章の再生が終わったら次の章へ（話の最終章なら次の話へ）自動的に進む！
+    function onAudioEnded() {
+      playPauseBtn.textContent = "▶";
+      updateActiveSection(-1);
+
+      // 表紙ビュー（作品タイトル読み上げ）完了後は、最初のエピソードへ自動遷移
+      if (!currentEpisode && currentChapter && currentChapter.id === "00_cover") {
+        if (episodesList.length > 0) {
+          loadEpisode(episodesList[0], 0, { autoPlay: true, scrollToTop: true });
+        }
+        return;
+      }
+
+      if (currentEpisode && currentChapterIndexInEpisode + 1 < currentEpisode.chapters.length) {
+        switchActiveChapterInEpisode(currentChapterIndexInEpisode + 1, { autoPlay: true });
+        return;
+      }
+
+      if (episodesList.length && currentEpisode) {
+        const epIdx = episodesList.findIndex(e => e.epId === currentEpisode.epId);
+        if (epIdx !== -1 && epIdx + 1 < episodesList.length) {
+          loadEpisode(episodesList[epIdx + 1], 0, { autoPlay: true, scrollToTop: true });
+        }
+      }
+    }
+
+    // MediaSession API
+    function setupMediaSession() {
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.setActionHandler("play", () => togglePlay());
+        navigator.mediaSession.setActionHandler("pause", () => togglePlay());
+        navigator.mediaSession.setActionHandler("seekbackward", () => seekRelative(-10));
+        navigator.mediaSession.setActionHandler("seekforward", () => seekRelative(30));
+      }
+    }
+
+    function updateMediaSessionMetadata(ch) {
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: ch.title,
+          artist: "観察者の記録",
+          album: bookManifest?.title || "オムニバス短編集",
+          artwork: [{ src: ch.illustration || "data/images/cover.png", sizes: "512x512", type: "image/png" }]
+        });
+      }
+    }
+
+    function updateMediaSessionPlaybackState(state) {
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.playbackState = state;
+      }
+    }
+
+    function setTheme(theme) {
+      document.body.className = `theme-${theme} h-screen overflow-hidden flex flex-col font-mincho transition-colors duration-300 select-text`;
+    }
+
+    function setFontSize(size) {
+      document.getElementById("readerContainer").style.fontSize = `${size}px`;
+      document.getElementById("fontSizeDisplay").textContent = `${size}px`;
+      document.getElementById("fontSizeSlider").value = size;
+    }
+
+    function changeFontSize(delta) {
+      const cur = parseInt(document.getElementById("fontSizeSlider").value, 10);
+      const next = Math.max(14, Math.min(26, cur + delta));
+      setFontSize(next);
+    }
+
+    function setFontFamily(font) {
+      const cont = document.getElementById("readerContainer");
+      if (font === "mincho") {
+        cont.classList.remove("font-gothic");
+        cont.classList.add("font-mincho");
+        document.getElementById("btnFontMincho").classList.add("font-bold");
+        document.getElementById("btnFontGothic").classList.remove("font-bold");
+      } else {
+        cont.classList.remove("font-mincho");
+        cont.classList.add("font-gothic");
+        document.getElementById("btnFontGothic").classList.add("font-bold");
+        document.getElementById("btnFontMincho").classList.remove("font-bold");
+      }
+    }
+
+    function formatTime(seconds) {
+      if (isNaN(seconds)) return "00:00";
+      const totalSec = Math.floor(seconds);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (h > 0) {
+        return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+      }
+      return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return str.replace(/[&<>'"]/g, 
+        tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+      );
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>

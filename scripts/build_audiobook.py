@@ -65,7 +65,7 @@ def realign_chapter_states(
 
     prepared = []
     for b in blocks:
-        cleaned = clean_text_for_tts(b["raw_text"])
+        cleaned = clean_text_for_tts(b["raw_text"], block_type=b["type"])
         dict_applied = apply_dictionary(cleaned, dictionary)
         cat = classify_block_category(b["type"], b["raw_text"])
         prepared.append((b, dict_applied, cat))
@@ -175,7 +175,7 @@ def process_chapter(
     for b in ch["blocks"]:
         stats["total"] += 1
         raw_text = b["raw_text"]
-        cleaned = clean_text_for_tts(raw_text)
+        cleaned = clean_text_for_tts(raw_text, block_type=b["type"])
         dict_applied = apply_dictionary(cleaned, dictionary)
         category = classify_block_category(b["type"], raw_text)
         preset = presets.get(category, presets["narration"])
@@ -195,7 +195,8 @@ def process_chapter(
 
         audio_file = state.get("audio_file")
         audio_text = state.get("audio_text", "")
-        has_valid_cache = bool(audio_file and os.path.exists(os.path.join(CACHE_DIR, audio_file)))
+        cached_path = os.path.join(CACHE_DIR, audio_file) if audio_file else ""
+        has_valid_cache = bool(audio_file and os.path.exists(cached_path) and os.path.getsize(cached_path) > 0)
 
         if not is_speakable_text(tts_text):
             stats["unbuildable"] += 1
@@ -211,6 +212,11 @@ def process_chapter(
         h = compute_hash(tts_text, engine_name, voice, speed)
         expected_filename = f"{chapter_id}_{b['id']}_{h}.mp3"
         expected_path = os.path.join(CACHE_DIR, expected_filename)
+
+        # 内容と設定（ハッシュ）が完全一致する既存の非空キャッシュファイル（旧ブロックID名を含む）があれば再利用
+        if not args.force and has_valid_cache and audio_text == tts_text and audio_file.endswith(f"_{h}.mp3"):
+            expected_filename = audio_file
+            expected_path = cached_path
 
         needs_synth = (
             args.force

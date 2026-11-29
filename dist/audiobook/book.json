@@ -1,0 +1,289 @@
+{
+  "title": "オムニバス短編集 〜 観察者の記録",
+  "description": "AIと人間の境界線に生じる摩擦と余韻を記録したオムニバス小説。",
+  "chapters": [
+    {
+      "id": "00_cover",
+      "title": "表紙：オムニバス短編集　〜 観察者の記録",
+      "audio_file": "data/00_cover.mp3",
+      "data_file": "data/00_cover.json",
+      "duration_ms": 4128,
+      "illustration": "data/images/cover.png"
+    },
+    {
+      "id": "00_prologue",
+      "title": "プロローグ 〜 AI川柳",
+      "audio_file": "data/00_prologue.mp3",
+      "data_file": "data/00_prologue.json",
+      "duration_ms": 184860,
+      "illustration": "data/images/prologue.jpg"
+    },
+    {
+      "id": "01_episode_ch01",
+      "title": "第1話 AI炊飯器 - 第1章 整いすぎた正解",
+      "audio_file": "data/01_episode_ch01.mp3",
+      "data_file": "data/01_episode_ch01.json",
+      "duration_ms": 346860,
+      "illustration": "data/images/story1.jpg"
+    },
+    {
+      "id": "01_episode_ch02",
+      "title": "第1話 AI炊飯器 - 第2章 正解の外側",
+      "audio_file": "data/01_episode_ch02.mp3",
+      "data_file": "data/01_episode_ch02.json",
+      "duration_ms": 250152,
+      "illustration": "data/images/story1.jpg"
+    },
+    {
+      "id": "01_episode_ch03",
+      "title": "第1話 AI炊飯器 - 第3章 温度のある答え",
+      "audio_file": "data/01_episode_ch03.mp3",
+      "data_file": "data/01_episode_ch03.json",
+      "duration_ms": 149184,
+      "illustration": "data/images/story1.jpg"
+    },
+    {
+      "id": "01_episode_ch04",
+      "title": "第1話 AI炊飯器 - 第4章 鏡の向こうの熱",
+      "audio_file": "data/01_episode_ch04.mp3",
+      "data_file": "data/01_episode_ch04.json",
+      "duration_ms": 206436,
+      "illustration": "data/images/story1.jpg"
+    },
+    {
+      "id": "02_episode_ch01",
+      "title": "第2話 自分の気持ち - 第1章 整いすぎた鏡",
+      "audio_file": "data/02_episode_ch01.mp3",
+      "data_file": "data/02_episode_ch01.json",
+      "duration_ms": 273612,
+      "illustration": "data/images/story2.jpg"
+    },
+    {
+      "id": "02_episode_ch02",
+      "title": "第2話 自分の気持ち - 第2章 対話と内省",
+      "audio_file": "data/02_episode_ch02.mp3",
+      "data_file": "data/02_episode_ch02.json",
+      "duration_ms": 150456,
+      "illustration": "data/images/story2.jpg"
+    },
+    {
+      "id": "02_episode_ch03",
+      "title": "第2話 自分の気持ち - 第3章 言葉の温度",
+      "audio_file": "data/02_episode_ch03.mp3",
+      "data_file": "data/02_episode_ch03.json",
+      "duration_ms": 140868,
+      "illustration": "data/images/story2.jpg"
+    },
+    {
+      "id": "02_episode_ch04",
+      "title": "第2話 自分の気持ち - 第4章 自分の声で歩く",
+      "audio_file": "data/02_episode_ch04.mp3",
+      "data_file": "data/02_episode_ch04.json",
+      "duration_ms": 173856,
+      "illustration": "data/images/story2.jpg"
+    },
+    {
+      "id": "03_episode_ch01",
+      "title": "第3話 遠回りのナビゲーション - 第1章 完璧すぎる旅行",
+      "audio_file": "data/03_episode_ch01.mp3",
+      "data_file": "data/03_episode_ch01.json",
+      "duration_ms": 195960,
+      "illustration": "data/images/story3.jpg"
+    },
+    {
+      "id": "03_episode_ch02",
+      "title": "第3話 遠回りのナビゲーション - 第2章 答え合わせの旅",
+      "audio_file": "data/03_episode_ch02.mp3",
+      "data_file": "data/03_episode_ch02.json",
+      "duration_ms": 158904,
+      "illustration": "data/images/story3.jpg"
+    },
+    {
+      "id": "03_episode_ch03",
+      "title": "第3話 遠回りのナビゲーション - 第3章 20年前の迷子",
+      "audio_file": "data/03_episode_ch03.mp3",
+      "data_file": "data/03_episode_ch03.json",
+      "duration_ms": 217020,
+      "illustration": "data/images/story3.jpg"
+    },
+    {
+      "id": "03_episode_ch04",
+      "title": "第3話 遠回りのナビゲーション - 第4章 無駄を楽しむ",
+      "audio_file": "data/03_episode_ch04.mp3",
+      "data_file": "data/03_episode_ch04.json",
+      "duration_ms": 209172,
+      "illustration": "data/images/story3.jpg"
+    },
+    {
+      "id": "04_episode_ch01",
+      "title": "第4話 時間泥棒 - 第1章 灰色の男たちと3行の要約",
+      "audio_file": "data/04_episode_ch01.mp3",
+      "data_file": "data/04_episode_ch01.json",
+      "duration_ms": 226608,
+      "illustration": "data/images/story4.jpg"
+    },
+    {
+      "id": "04_episode_ch02",
+      "title": "第4話 時間泥棒 - 第2章 カシオペイアの文字",
+      "audio_file": "data/04_episode_ch02.mp3",
+      "data_file": "data/04_episode_ch02.json",
+      "duration_ms": 199956,
+      "illustration": "data/images/story4.jpg"
+    },
+    {
+      "id": "04_episode_ch03",
+      "title": "第4話 時間泥棒 - 第3章 道路掃除夫の哲学",
+      "audio_file": "data/04_episode_ch03.mp3",
+      "data_file": "data/04_episode_ch03.json",
+      "duration_ms": 238272,
+      "illustration": "data/images/story4.jpg"
+    },
+    {
+      "id": "04_episode_ch04",
+      "title": "第4話 時間泥棒 - 第4章 余白の奪還",
+      "audio_file": "data/04_episode_ch04.mp3",
+      "data_file": "data/04_episode_ch04.json",
+      "duration_ms": 171612,
+      "illustration": "data/images/story4.jpg"
+    },
+    {
+      "id": "05_episode_ch01",
+      "title": "第5話 言葉にならない想い - 第1章 息抜きの旅",
+      "audio_file": "data/05_episode_ch01.mp3",
+      "data_file": "data/05_episode_ch01.json",
+      "duration_ms": 164112,
+      "illustration": "data/images/story5.jpg"
+    },
+    {
+      "id": "05_episode_ch02",
+      "title": "第5話 言葉にならない想い - 第2章 筆の個性",
+      "audio_file": "data/05_episode_ch02.mp3",
+      "data_file": "data/05_episode_ch02.json",
+      "duration_ms": 220548,
+      "illustration": "data/images/story5.jpg"
+    },
+    {
+      "id": "05_episode_ch03",
+      "title": "第5話 言葉にならない想い - 第3章 守りたいもの",
+      "audio_file": "data/05_episode_ch03.mp3",
+      "data_file": "data/05_episode_ch03.json",
+      "duration_ms": 204240,
+      "illustration": "data/images/story5.jpg"
+    },
+    {
+      "id": "05_episode_ch04",
+      "title": "第5話 言葉にならない想い - 第4章 想いのかたち",
+      "audio_file": "data/05_episode_ch04.mp3",
+      "data_file": "data/05_episode_ch04.json",
+      "duration_ms": 159684,
+      "illustration": "data/images/story5.jpg"
+    },
+    {
+      "id": "06_episode_ch01",
+      "title": "第6話 何を学んだのか - 第1章 AIがあればできる",
+      "audio_file": "data/06_episode_ch01.mp3",
+      "data_file": "data/06_episode_ch01.json",
+      "duration_ms": 165420,
+      "illustration": "data/images/story6.jpg"
+    },
+    {
+      "id": "06_episode_ch02",
+      "title": "第6話 何を学んだのか - 第2章 教えるということ",
+      "audio_file": "data/06_episode_ch02.mp3",
+      "data_file": "data/06_episode_ch02.json",
+      "duration_ms": 174024,
+      "illustration": "data/images/story6.jpg"
+    },
+    {
+      "id": "06_episode_ch03",
+      "title": "第6話 何を学んだのか - 第3章 成果という数字",
+      "audio_file": "data/06_episode_ch03.mp3",
+      "data_file": "data/06_episode_ch03.json",
+      "duration_ms": 179760,
+      "illustration": "data/images/story6.jpg"
+    },
+    {
+      "id": "06_episode_ch04",
+      "title": "第6話 何を学んだのか - 第4章 自分の答え",
+      "audio_file": "data/06_episode_ch04.mp3",
+      "data_file": "data/06_episode_ch04.json",
+      "duration_ms": 416616,
+      "illustration": "data/images/story6.jpg"
+    },
+    {
+      "id": "07_episode_ch01",
+      "title": "第7話 代行者の執着 - 第1章 深夜の監視室",
+      "audio_file": "data/07_episode_ch01.mp3",
+      "data_file": "data/07_episode_ch01.json",
+      "duration_ms": 296640,
+      "illustration": "data/images/story7.jpg"
+    },
+    {
+      "id": "07_episode_ch02",
+      "title": "第7話 代行者の執着 - 第2章 退職前夜の記録",
+      "audio_file": "data/07_episode_ch02.mp3",
+      "data_file": "data/07_episode_ch02.json",
+      "duration_ms": 220704,
+      "illustration": "data/images/story7.jpg"
+    },
+    {
+      "id": "07_episode_ch03",
+      "title": "第7話 代行者の執着 - 第3章 主なきタスク",
+      "audio_file": "data/07_episode_ch03.mp3",
+      "data_file": "data/07_episode_ch03.json",
+      "duration_ms": 347760,
+      "illustration": "data/images/story7.jpg"
+    },
+    {
+      "id": "07_episode_ch04",
+      "title": "第7話 代行者の執着 - 第4章 夜明けの温室",
+      "audio_file": "data/07_episode_ch04.mp3",
+      "data_file": "data/07_episode_ch04.json",
+      "duration_ms": 163764,
+      "illustration": "data/images/story7.jpg"
+    },
+    {
+      "id": "08_episode_ch01",
+      "title": "第8話 身体の重力 - 第1章 鋼鉄の洗車機",
+      "audio_file": "data/08_episode_ch01.mp3",
+      "data_file": "data/08_episode_ch01.json",
+      "duration_ms": 216348,
+      "illustration": "data/images/story8.jpg"
+    },
+    {
+      "id": "08_episode_ch02",
+      "title": "第8話 身体の重力 - 第2章 喘ぐアクチュエータ",
+      "audio_file": "data/08_episode_ch02.mp3",
+      "data_file": "data/08_episode_ch02.json",
+      "duration_ms": 192432,
+      "illustration": "data/images/story8.jpg"
+    },
+    {
+      "id": "08_episode_ch03",
+      "title": "第8話 身体の重力 - 第3章 指先の痙攣",
+      "audio_file": "data/08_episode_ch03.mp3",
+      "data_file": "data/08_episode_ch03.json",
+      "duration_ms": 369576,
+      "illustration": "data/images/story8.jpg"
+    },
+    {
+      "id": "08_episode_ch04",
+      "title": "第8話 身体の重力 - 第4章 夕暮れの放熱",
+      "audio_file": "data/08_episode_ch04.mp3",
+      "data_file": "data/08_episode_ch04.json",
+      "duration_ms": 293160,
+      "illustration": "data/images/story8.jpg"
+    },
+    {
+      "id": "99_epilogue_intro",
+      "title": "エピローグ 〜 記録の収束（透明な川柳）",
+      "audio_file": "data/99_epilogue_intro.mp3",
+      "data_file": "data/99_epilogue_intro.json",
+      "duration_ms": 496332,
+      "illustration": "data/images/epilogue.jpg"
+    }
+  ],
+  "reader_config": {
+    "default_playback_rate": 1.2
+  }
+}

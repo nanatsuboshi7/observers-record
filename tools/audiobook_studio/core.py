@@ -11,7 +11,7 @@ DEFAULT_VOICE_PRESETS: Dict[str, Dict[str, Any]] = {
     "narration": {"engine": "edge-tts", "voice": "ja-JP-NanamiNeural", "speed": 1.0},
     "dialogue": {"engine": "edge-tts", "voice": "ja-JP-KeitaNeural", "speed": 1.0},
     "dialogue_sub": {"engine": "edge-tts", "voice": "en-US-AndrewMultilingualNeural", "speed": 1.0},
-    "ai_quote": {"engine": "edge-tts", "voice": "en-US-AvaMultilingualNeural", "speed": 1.0},
+    "dialogue_female": {"engine": "edge-tts", "voice": "en-US-AvaMultilingualNeural", "speed": 1.0},
     "code": {"engine": "edge-tts", "voice": "en-US-AvaMultilingualNeural", "speed": 1.05},
 }
 
@@ -25,6 +25,9 @@ def load_voice_presets(path: str = DEFAULT_PRESETS_PATH) -> Dict[str, Dict[str, 
         with open(path, "r", encoding="utf-8") as f:
             loaded = json.load(f)
         if isinstance(loaded, dict):
+            # 旧キー ai_quote との後方互換
+            if "ai_quote" in loaded and "dialogue_female" not in loaded and isinstance(loaded["ai_quote"], dict):
+                presets["dialogue_female"].update(loaded["ai_quote"])
             for k, v in loaded.items():
                 if k in presets and isinstance(v, dict):
                     presets[k].update(v)
@@ -69,7 +72,9 @@ def compute_hash(text: str, engine: str, voice: str, speed: float) -> str:
     key = f"{text}_{engine}_{voice}_{speed}"
     return hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
 
-def clean_text_for_tts(text: str) -> str:
+HEADING_BLOCK_TYPES = ("h1", "h2", "h3", "h4")
+
+def clean_text_for_tts(text: str, block_type: Optional[str] = None) -> str:
     """Markdown記法やルビ記法を音声合成用にクリーンアップ"""
     # コードブロックのフェンス（```text ... ```）が万一残っている場合は除去
     text = re.sub(r"^```\w*\s*\n?", "", text.strip())
@@ -85,7 +90,15 @@ def clean_text_for_tts(text: str) -> str:
     text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
     # コードインライン `code` -> code
     text = re.sub(r"`([^`]+)`", r"\1", text)
-    return text.strip()
+    text = text.strip()
+    # 見出しブロック（h1〜h4）の空白や波ダッシュ区切りを読点に変換して自然な間を入れる
+    if block_type in HEADING_BLOCK_TYPES and text and not is_pure_english_text(text):
+        text = re.sub(r"[ \t\u3000]*[〜～][ \t\u3000]*", "、", text)
+        text = re.sub(r"[ \t\u3000]+", "、", text)
+        text = re.sub(r"、{2,}", "、", text)
+        text = re.sub(r"([。！？])、", r"\1", text)
+        text = text.strip("、")
+    return text
 
 def is_speakable_text(text: str) -> bool:
     """音声合成可能な文字（日本語・英数字）を1文字以上含むか判定する"""
@@ -93,7 +106,7 @@ def is_speakable_text(text: str) -> bool:
     return bool(SPEAKABLE_CHAR_RE.search(cleaned))
 
 def classify_block_category(block_type: str, raw_text: str) -> str:
-    """ブロックの文章区分（narration / dialogue / ai_quote / code）を判定する"""
+    """ブロックの文章区分（narration / dialogue / dialogue_female / code）を判定する"""
     if block_type in ("h1", "h2", "h3", "h4"):
         return "narration"
     raw_trimmed = (raw_text or "").strip()
@@ -103,7 +116,7 @@ def classify_block_category(block_type: str, raw_text: str) -> str:
     if raw_trimmed.startswith("「") and raw_trimmed.endswith("」"):
         return "dialogue"
     if raw_trimmed.startswith("『") and (raw_trimmed.endswith("』") or "』――" in raw_trimmed):
-        return "ai_quote"
+        return "dialogue_female"
     return "narration"
 
 def parse_markdown_chapters(file_path: str) -> List[Dict[str, Any]]:

@@ -43,6 +43,7 @@
           <label class="text-zinc-400 mr-2 font-medium">TTS:</label>
           <select id="engineSelect" class="bg-transparent text-zinc-200 outline-none cursor-pointer mr-2">
             <option value="edge-tts" selected>Edge-TTS</option>
+            <option value="aivisspeech">AivisSpeech</option>
             <option value="voicevox">VOICEVOX</option>
             <option value="coeiroink">COEIROINK</option>
           </select>
@@ -247,6 +248,12 @@
     let currentChapterData = null;
     let dictionary = {};
     let voicePresets = {};
+    let availableEngines = [
+      { id: "edge-tts", name: "Edge-TTS", available: true },
+      { id: "aivisspeech", name: "AivisSpeech", available: true },
+      { id: "voicevox", name: "VOICEVOX", available: true },
+      { id: "coeiroink", name: "COEIROINK", available: true }
+    ];
     let speakers = [];
     let speakersCacheByEngine = {};
     let currentPlayingId = null;
@@ -256,7 +263,7 @@
       { key: "narration", label: "ナレーション・見出し", desc: "H1〜H4、地の文" },
       { key: "dialogue", label: "セリフ男性（主人公）", desc: "「...」で囲まれた会話文" },
       { key: "dialogue_sub", label: "セリフ男性（主人公以外）", desc: "サブ男性ボイス（手動切替用）" },
-      { key: "ai_quote", label: "セリフ女性・枠線", desc: "『...』で囲まれた会話・枠線" },
+      { key: "dialogue_female", label: "セリフ女性・枠線", desc: "『...』で囲まれた会話・枠線" },
       { key: "code", label: "コード・ログ", desc: "``` で囲まれたブロック（英語含む）" }
     ];
 
@@ -268,7 +275,43 @@
       loadChapters();
       loadDictionary();
       loadVoicePresets();
+      await loadEngines();
       loadSpeakers();
+    }
+
+    async function loadEngines() {
+      try {
+        const res = await fetch("/api/tts/engines");
+        if (!res.ok) return;
+        const list = await res.json();
+        if (Array.isArray(list) && list.length > 0) {
+          availableEngines = list.filter(e => e.available !== false);
+          renderEngineSelectOptions();
+        }
+      } catch (err) {
+        console.error("TTSエンジン一覧取得失敗:", err);
+      }
+    }
+
+    function renderEngineSelectOptions() {
+      const select = document.getElementById("engineSelect");
+      const currentVal = select.value;
+      select.innerHTML = "";
+      availableEngines.forEach(eng => {
+        const opt = document.createElement("option");
+        opt.value = eng.id;
+        opt.textContent = eng.name;
+        select.appendChild(opt);
+      });
+      if (availableEngines.some(e => e.id === currentVal)) {
+        select.value = currentVal;
+      } else if (availableEngines.length > 0) {
+        select.value = availableEngines[0].id;
+      }
+    }
+
+    function isEngineAvailable(engineId) {
+      return availableEngines.some(e => e.id === engineId);
     }
 
     function setupEventListeners() {
@@ -420,9 +463,37 @@
           ${currentChapterData.illustration ? `<span class="ml-2 px-1.5 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800 text-[10px]">📷 挿絵あり</span>` : ""}
         `;
         renderBlocks();
+        ensureSpeakerLabelsLoaded();
       } catch (err) {
         console.error("チャプター詳細取得失敗:", err);
       }
+    }
+
+    function formatVoiceLabel(engineId, voiceId, full = false) {
+      const v = String(voiceId || "");
+      const cached = speakersCacheByEngine[engineId];
+      if (Array.isArray(cached)) {
+        const found = cached.find(sp => String(sp.id) === v);
+        if (found) {
+          return full ? found.name : found.name.replace(/\s+/g, "");
+        }
+      }
+      return full ? v : v.replace(/^ja-JP-|^en-US-|^en-GB-|Neural$/g, "");
+    }
+
+    async function ensureSpeakerLabelsLoaded() {
+      if (!currentChapterData) return;
+      const enginesNeeded = new Set();
+      Object.values(voicePresets || {}).forEach(p => {
+        if (p?.engine && !speakersCacheByEngine[p.engine]) enginesNeeded.add(p.engine);
+      });
+      (currentChapterData.blocks || []).forEach(b => {
+        if (b.engine && !speakersCacheByEngine[b.engine]) enginesNeeded.add(b.engine);
+      });
+      const targets = [...enginesNeeded].filter(e => isEngineAvailable(e));
+      if (targets.length === 0) return;
+      await Promise.allSettled(targets.map(e => fetchSpeakersForEngine(e)));
+      renderBlocks();
     }
 
     // 辞書取得
@@ -569,7 +640,7 @@
           typeBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-950/80 text-teal-300 border border-teal-700/50">💬 セリフ</span>`;
           textStyle = "text-teal-100";
         } else if (isQuoteBox) {
-          typeBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-950/80 text-purple-300 border border-purple-700/50">🤖 AI/枠</span>`;
+          typeBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-950/80 text-purple-300 border border-purple-700/50">💬 女性</span>`;
           textStyle = "text-purple-100";
         }
 
@@ -581,15 +652,19 @@
           ? `<pre class="font-mono text-xs bg-zinc-950/90 border border-zinc-800 rounded-lg p-3 whitespace-pre-wrap text-emerald-300/90 leading-relaxed select-text">${escapeHtml(displayTtsText)}</pre>`
           : `<div class="${textStyle} leading-relaxed select-text font-normal">${escapeHtml(displayTtsText)}</div>`;
 
+        const presetEngine = voicePresets[b.category]?.engine || b.engine || "";
         const presetVoice = voicePresets[b.category]?.voice || b.voice || "";
-        const assignedVoiceLabel = (b.has_custom_voice ? b.voice : presetVoice).replace(/^ja-JP-|^en-US-|^en-GB-|Neural$/g, "");
+        const assignedEngine = b.has_custom_voice ? b.engine : presetEngine;
+        const assignedVoice = b.has_custom_voice ? b.voice : presetVoice;
+        const assignedVoiceLabel = formatVoiceLabel(assignedEngine, assignedVoice, false);
+        const assignedVoiceFull = formatVoiceLabel(assignedEngine, assignedVoice, true);
 
         tr.innerHTML = `
           <td class="py-2.5 px-3 text-center text-zinc-500 font-mono text-[11px] align-top">${idx + 1}</td>
           <td class="py-2.5 px-3 text-center align-top">
             <div class="flex flex-col items-center gap-1">
               ${typeBadge}
-              <span class="text-[9px] text-zinc-500 font-mono truncate max-w-[68px]" title="${escapeHtml(b.has_custom_voice ? b.voice : presetVoice)}">${escapeHtml(assignedVoiceLabel)}</span>
+              <span class="text-[9px] text-zinc-500 font-mono truncate max-w-[68px]" title="${escapeHtml(assignedVoiceFull)}">${escapeHtml(assignedVoiceLabel)}</span>
             </div>
           </td>
           <td class="py-2.5 px-4 align-top">
@@ -780,8 +855,9 @@
       const targetSpeed = (b.has_custom_voice && b.speed != null) ? b.speed : (preset.speed != null ? preset.speed : (b.speed || 1.0));
 
       const engineSelect = document.getElementById("engineSelect");
-      engineSelect.value = targetEngine;
-      await loadSpeakers(targetVoice);
+      const effectiveEngine = isEngineAvailable(targetEngine) ? targetEngine : (availableEngines[0]?.id || "edge-tts");
+      engineSelect.value = effectiveEngine;
+      await loadSpeakers(effectiveEngine === targetEngine ? targetVoice : null);
 
       const speedInput = document.getElementById("speedInput");
       speedInput.value = targetSpeed;
@@ -951,6 +1027,10 @@
 
       for (const meta of CATEGORY_META) {
         const cur = voicePresets[meta.key] || { engine: "edge-tts", voice: "ja-JP-NanamiNeural", speed: 1.0 };
+        const effectiveEngine = isEngineAvailable(cur.engine) ? cur.engine : (availableEngines[0]?.id || "edge-tts");
+        const engineOptionsHtml = availableEngines.map(eng =>
+          `<option value="${escapeHtml(eng.id)}" ${effectiveEngine === eng.id ? "selected" : ""}>${escapeHtml(eng.name)}</option>`
+        ).join("");
         const row = document.createElement("div");
         row.className = "bg-zinc-800/60 border border-zinc-700/70 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
         row.innerHTML = `
@@ -960,9 +1040,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs flex-1 justify-end">
             <select id="preset_engine_${meta.key}" class="bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-zinc-200 outline-none">
-              <option value="edge-tts" ${cur.engine === "edge-tts" ? "selected" : ""}>Edge-TTS</option>
-              <option value="voicevox" ${cur.engine === "voicevox" ? "selected" : ""}>VOICEVOX</option>
-              <option value="coeiroink" ${cur.engine === "coeiroink" ? "selected" : ""}>COEIROINK</option>
+              ${engineOptionsHtml}
             </select>
             <select id="preset_voice_${meta.key}" class="bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-zinc-200 outline-none max-w-[230px]">
               <option>読み込み中...</option>
@@ -1002,7 +1080,7 @@
         };
 
         engineEl.addEventListener("change", () => populateVoices(engineEl.value, null));
-        populateVoices(cur.engine, cur.voice);
+        populateVoices(effectiveEngine, effectiveEngine === cur.engine ? cur.voice : null);
       }
 
       document.getElementById("voicePresetsModal").classList.remove("hidden");
@@ -1027,7 +1105,10 @@
         if (data.status === "success") {
           voicePresets = data.presets;
           document.getElementById("voicePresetsModal").classList.add("hidden");
-          if (currentChapterData) renderBlocks();
+          if (currentChapterData) {
+            await ensureSpeakerLabelsLoaded();
+            renderBlocks();
+          }
         }
       } catch (err) {
         alert("ボイス設定の保存に失敗しました");

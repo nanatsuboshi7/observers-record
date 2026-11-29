@@ -170,16 +170,74 @@ def _is_wav_file(file_path: str) -> bool:
     except Exception:
         return False
 
+def _resample_wav_16bit_fallback(file_path: str, target_rate: int = 24000) -> bytes:
+    """afconvert が利用できない環境向けの 16bit PCM WAV 簡易リサンプラ（モノラル化＋線形補間）"""
+    import wave
+    import array
+
+    with wave.open(file_path, "rb") as wf:
+        nch = wf.getnchannels()
+        sampwidth = wf.getsampwidth()
+        src_rate = wf.getframerate()
+        raw = wf.readframes(wf.getnframes())
+
+    if sampwidth != 2 or src_rate <= 0 or not raw:
+        return b""
+
+    samples = array.array("h")
+    samples.frombytes(raw)
+    if sys_byteorder := (struct.pack("=h", 1) != struct.pack("<h", 1)):
+        samples.byteswap()
+
+    # ステレオ等の場合はチャンネル平均でモノラル化
+    if nch > 1:
+        mono = array.array("h", (
+            int(sum(samples[i + c] for c in range(nch)) // nch)
+            for i in range(0, len(samples) - nch + 1, nch)
+        ))
+    else:
+        mono = samples
+
+    if src_rate == target_rate:
+        if sys_byteorder:
+            mono.byteswap()
+        return mono.tobytes()
+
+    in_len = len(mono)
+    out_len = int(round(in_len * (target_rate / float(src_rate))))
+    if out_len <= 0:
+        return b""
+
+    ratio = src_rate / float(target_rate)
+    out = array.array("h", [0] * out_len)
+    last_idx = in_len - 1
+    for i in range(out_len):
+        pos = i * ratio
+        idx = int(pos)
+        if idx >= last_idx:
+            out[i] = mono[last_idx]
+        else:
+            frac = pos - idx
+            out[i] = int(mono[idx] * (1.0 - frac) + mono[idx + 1] * frac)
+
+    if sys_byteorder:
+        out.byteswap()
+    return out.tobytes()
+
+
 def _extract_pcm_24k_mono(file_path: str) -> bytes:
     """
     任意の音声ファイル（MP3 または WAV）から 24kHz / 16bit / Mono の PCM バイト列を取り出す。
-    macOS 標準の /usr/bin/afconvert を優先利用し、ナレーション(Edge-TTS MP3)とセリフ(VOICEVOX/COEIROINK WAV)の混在結合に対応する。
+    macOS 標準の /usr/bin/afconvert を優先利用し、ナレーション(Edge-TTS MP3)とセリフ(AivisSpeech/VOICEVOX/COEIROINK WAV)の混在結合に対応する。
     """
     import wave
+    import shutil
     import tempfile
 
+    is_wav = _is_wav_file(file_path)
+
     # すでに 24kHz / 16bit / Mono の WAV ならそのまま読み出す
-    if _is_wav_file(file_path):
+    if is_wav:
         try:
             with wave.open(file_path, "rb") as wf:
                 if wf.getnchannels() == 1 and wf.getsampwidth() == 2 and wf.getframerate() == 24000:
@@ -188,12 +246,22 @@ def _extract_pcm_24k_mono(file_path: str) -> bytes:
             pass
 
     # macOS afconvert で 24kHz 16bit Mono WAVE に変換
+    # ※キャッシュ拡張子が .mp3 のまま中身が RIFF WAV (44.1kHz 等) の場合、
+    #   afconvert が拡張子から MP3 と誤認して失敗するため一時 .wav 経由で渡す
     if os.path.exists("/usr/bin/afconvert"):
         fd, tmp_wav = tempfile.mkstemp(suffix=".wav")
         os.close(fd)
+        tmp_in_wav = None
         try:
+            src_for_afconvert = file_path
+            if is_wav and not file_path.lower().endswith(".wav"):
+                fd_in, tmp_in_wav = tempfile.mkstemp(suffix=".wav")
+                os.close(fd_in)
+                shutil.copyfile(file_path, tmp_in_wav)
+                src_for_afconvert = tmp_in_wav
+
             subprocess.run(
-                ["/usr/bin/afconvert", "-f", "WAVE", "-d", "LEI16@24000", "-c", "1", file_path, tmp_wav],
+                ["/usr/bin/afconvert", "-f", "WAVE", "-d", "LEI16@24000", "-c", "1", src_for_afconvert, tmp_wav],
                 check=True,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL
@@ -203,11 +271,18 @@ def _extract_pcm_24k_mono(file_path: str) -> bytes:
         except Exception:
             pass
         finally:
-            if os.path.exists(tmp_wav):
-                try:
-                    os.remove(tmp_wav)
-                except Exception:
-                    pass
+            for p in (tmp_wav, tmp_in_wav):
+                if p and os.path.exists(p):
+                    try:
+                        os.remove(p)
+                    except Exception:
+                        pass
+
+    if is_wav:
+        try:
+            return _resample_wav_16bit_fallback(file_path, target_rate=24000)
+        except Exception:
+            pass
 
     return b""
 
@@ -219,7 +294,7 @@ def concatenate_mp3_files(input_files: List[str], output_path: str, silence_betw
     自動的に 24kHz 16bit Mono स्ट्रीमに統一して結合する。
     """
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    valid_files = [f for f in input_files if f and os.path.exists(f)]
+    valid_files = [f for f in input_files if f and os.path.exists(f) and os.path.getsize(f) > 0]
     has_wav = any(_is_wav_file(f) for f in valid_files)
 
     if has_wav:
@@ -236,7 +311,7 @@ def concatenate_mp3_files(input_files: List[str], output_path: str, silence_betw
             out_wf.setframerate(sample_rate)
 
             for i, in_file in enumerate(input_files):
-                if not in_file or not os.path.exists(in_file):
+                if not in_file or not os.path.exists(in_file) or os.path.getsize(in_file) == 0:
                     timestamps.append((current_ms, current_ms))
                     continue
 
@@ -265,7 +340,7 @@ def concatenate_mp3_files(input_files: List[str], output_path: str, silence_betw
 
     with open(output_path, "wb") as out_f:
         for i, in_file in enumerate(input_files):
-            if not in_file or not os.path.exists(in_file):
+            if not in_file or not os.path.exists(in_file) or os.path.getsize(in_file) == 0:
                 timestamps.append((current_ms, current_ms))
                 continue
 
