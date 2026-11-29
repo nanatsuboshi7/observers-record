@@ -2,20 +2,100 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>オムニバス短編集 〜 観察者の記録</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#18181b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="data/images/cover.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap');
+
+    html {
+      height: 100%;
+    }
+
+    body.app-shell {
+      height: 100%;
+      height: 100dvh;
+    }
 
     .font-mincho {
       font-family: 'Shippori Mincho', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
     }
     .font-gothic {
       font-family: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Meiryo', sans-serif;
+    }
+
+    /* iPhone ノッチ・ホームインジケーター（セーフエリア）対応 */
+    .safe-header {
+      padding-top: calc(0.625rem + env(safe-area-inset-top, 0px));
+      padding-bottom: 0.625rem;
+      padding-left: max(1rem, env(safe-area-inset-left, 0px));
+      padding-right: max(1rem, env(safe-area-inset-right, 0px));
+    }
+
+    .safe-settings-panel {
+      top: calc(3.5rem + env(safe-area-inset-top, 0px));
+      right: max(1rem, env(safe-area-inset-right, 0px));
+    }
+
+    .safe-toc-drawer {
+      padding-left: env(safe-area-inset-left, 0px);
+    }
+
+    @media (max-width: 767px) {
+      .safe-toc-drawer {
+        height: 100%;
+        height: 100dvh;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+    }
+
+    .safe-main {
+      padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+      padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+    }
+
+    @media (min-width: 640px) {
+      .safe-main {
+        padding-left: max(2.5rem, env(safe-area-inset-left, 0px));
+        padding-right: max(2.5rem, env(safe-area-inset-right, 0px));
+      }
+    }
+
+    .safe-footer {
+      padding-top: 0.75rem;
+      padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+      padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+      padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+    }
+
+    @media (min-width: 640px) {
+      .safe-footer {
+        padding-left: max(1rem, env(safe-area-inset-left, 0px));
+        padding-right: max(1rem, env(safe-area-inset-right, 0px));
+      }
+    }
+
+    /* モバイルでの連打によるダブルタップズーム防止＆タッチ操作性向上 */
+    button,
+    input[type="range"] {
+      touch-action: manipulation;
+    }
+
+    @media (pointer: coarse) {
+      .touch-hit-target {
+        position: relative;
+      }
+      .touch-hit-target::after {
+        content: "";
+        position: absolute;
+        inset: -8px -4px;
+      }
     }
 
     body.theme-dark {
@@ -69,14 +149,14 @@
     ::-webkit-scrollbar-thumb:hover { background: rgba(150, 150, 150, 0.5); }
   </style>
 </head>
-<body class="theme-dark h-screen overflow-hidden flex flex-col font-mincho transition-colors duration-300 select-text">
+<body class="app-shell theme-dark overflow-hidden flex flex-col font-mincho transition-colors duration-300 select-text">
 
-  <!-- 1. トップヘッダー (固定高さ) -->
-  <header class="novel-card shrink-0 z-30 border-b px-4 py-2.5 flex items-center justify-between gap-3 shadow-sm transition-colors duration-300">
+  <!-- 1. トップヘッダー (固定高さ・セーフエリア対応) -->
+  <header class="novel-card safe-header shrink-0 z-30 border-b flex items-center justify-between gap-3 shadow-sm transition-colors duration-300">
     <div class="flex items-center gap-3 min-w-0 flex-1">
       <!-- 目次トグルボタン -->
-      <button id="toggleTocBtn" class="p-2 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition flex items-center gap-1.5 shrink-0" title="目次の表示/非表示">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button id="toggleTocBtn" class="p-2 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition flex items-center gap-1.5 shrink-0" title="目次の表示/非表示" aria-label="目次の表示・非表示">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
         </svg>
         <span class="hidden sm:inline text-xs font-gothic font-medium">目次</span>
@@ -86,7 +166,7 @@
         <h1 class="text-xs sm:text-base font-gothic font-bold opacity-75 truncate max-w-[200px] sm:max-w-none shrink-0" id="bookTitleDisplay">
           オムニバス短編集 〜 観察者の記録
         </h1>
-        <span class="hidden sm:inline opacity-30 font-gothic shrink-0">/</span>
+        <span class="hidden sm:inline opacity-30 font-gothic shrink-0" aria-hidden="true">/</span>
         <p class="text-xs sm:text-lg font-bold truncate max-w-[220px] sm:max-w-none text-emerald-400" id="currentChapterTitle">
           読み込み中...
         </p>
@@ -95,14 +175,14 @@
 
     <!-- 表示設定ボタン -->
     <div class="flex items-center gap-2 shrink-0">
-      <button id="toggleSettingsBtn" class="p-2 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition text-sm font-gothic font-medium flex items-center gap-1">
+      <button id="toggleSettingsBtn" class="p-2 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition text-sm font-gothic font-medium flex items-center gap-1" aria-label="表示設定">
         Aa
       </button>
     </div>
   </header>
 
   <!-- 表示設定ポップアップ -->
-  <div id="settingsPanel" class="hidden absolute top-14 right-4 z-50 novel-card border p-4 rounded-xl shadow-2xl w-72 flex flex-col gap-4 font-gothic text-xs">
+  <div id="settingsPanel" class="hidden absolute safe-settings-panel z-50 novel-card border p-4 rounded-xl shadow-2xl w-72 max-w-[calc(100vw-2rem)] flex flex-col gap-4 font-gothic text-xs">
     <div>
       <label class="font-bold opacity-75 block mb-2">背景テーマ</label>
       <div class="grid grid-cols-3 gap-2">
@@ -118,9 +198,9 @@
         <span id="fontSizeDisplay" class="font-mono">18px</span>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="changeFontSize(-1)" class="w-8 h-8 rounded border flex items-center justify-center font-bold">A-</button>
-        <input type="range" id="fontSizeSlider" min="14" max="26" value="18" class="flex-1 accent-emerald-500 cursor-pointer">
-        <button onclick="changeFontSize(1)" class="w-8 h-8 rounded border flex items-center justify-center font-bold">A+</button>
+        <button onclick="changeFontSize(-1)" class="w-8 h-8 rounded border flex items-center justify-center font-bold" aria-label="文字サイズを小さく">A-</button>
+        <input type="range" id="fontSizeSlider" min="14" max="26" value="18" class="flex-1 accent-emerald-500 cursor-pointer" aria-label="文字サイズ">
+        <button onclick="changeFontSize(1)" class="w-8 h-8 rounded border flex items-center justify-center font-bold" aria-label="文字サイズを大きく">A+</button>
       </div>
     </div>
 
@@ -134,22 +214,22 @@
   </div>
 
   <!-- 2. 中央メインエリア (目次サイドバー + 本文エリア、下部バーと絶対に重ならない構造) -->
-  <div class="flex-1 flex overflow-hidden relative">
+  <div class="flex-1 min-h-0 flex overflow-hidden relative">
 
     <!-- 目次サイドバー (PCでは左側に常時並び、モバイルではドロワー) -->
-    <aside id="tocSidebar" class="novel-card border-r w-72 shrink-0 flex flex-col h-full overflow-hidden transition-all duration-300
+    <aside id="tocSidebar" class="novel-card safe-toc-drawer border-r w-72 max-w-[85vw] shrink-0 flex flex-col md:h-full overflow-hidden transition-all duration-300
       hidden md:flex
       max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:shadow-2xl">
       
       <div class="p-3 border-b flex items-center justify-between font-gothic shrink-0">
         <h2 class="font-bold text-xs flex items-center gap-1.5">
-          <span>📖</span> 目次
+          <span aria-hidden="true">📖</span> 目次
         </h2>
-        <button id="closeTocMobileBtn" class="md:hidden p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 text-sm">✕</button>
+        <button id="closeTocMobileBtn" class="md:hidden p-1.5 rounded hover:bg-black/10 dark:hover:bg-white/10 text-sm" aria-label="目次を閉じる">✕</button>
       </div>
 
       <!-- 目次リスト (独立スクロール) -->
-      <div class="flex-1 overflow-y-auto p-2.5 space-y-1 font-gothic text-xs" id="tocList">
+      <div class="flex-1 min-h-0 overflow-y-auto p-2.5 space-y-1 font-gothic text-xs" id="tocList">
         <!-- JSで「表紙」および章一覧を挿入 -->
       </div>
     </aside>
@@ -158,7 +238,7 @@
     <div id="tocBackdrop" class="hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden"></div>
 
     <!-- 本文スクロール領域 (独立スクロール) -->
-    <main id="mainScrollContainer" class="flex-1 h-full overflow-y-auto px-5 sm:px-10 py-8 scroll-smooth">
+    <main id="mainScrollContainer" class="safe-main flex-1 min-h-0 h-full overflow-y-auto py-8 scroll-smooth">
       <div class="max-w-2xl mx-auto w-full pb-16 text-justify leading-relaxed transition-all" id="readerContainer" style="font-size: 18px;">
         <!-- 表紙または本文・見出し・挿絵がJSで挿入される -->
       </div>
@@ -166,49 +246,49 @@
 
   </div>
 
-  <!-- 3. 下部オーディオコントロールバー (固定高さ・目次と重ならない) -->
-  <footer class="novel-card shrink-0 z-30 border-t px-4 py-3 shadow-lg transition-colors duration-300">
+  <!-- 3. 下部オーディオコントロールバー (固定高さ・目次と重ならない・セーフエリア対応) -->
+  <footer class="novel-card safe-footer shrink-0 z-30 border-t shadow-lg transition-colors duration-300">
     <div class="max-w-3xl mx-auto flex flex-col gap-2 font-gothic">
       <!-- シークバー & 時間表示 -->
       <div class="flex items-center gap-3 text-[11px] font-mono opacity-80">
-        <span id="currentTimeDisplay" class="w-10 text-right">00:00</span>
-        <input type="range" id="audioProgress" min="0" max="100" value="0" step="0.1"
-          class="flex-1 h-1.5 bg-black/20 dark:bg-white/20 rounded-lg appearance-none cursor-pointer accent-emerald-500">
-        <span id="totalTimeDisplay" class="w-10">00:00</span>
+        <span id="currentTimeDisplay" class="w-10 text-right shrink-0">00:00</span>
+        <input type="range" id="audioProgress" min="0" max="100" value="0" step="0.1" aria-label="再生位置"
+          class="flex-1 h-2 bg-black/20 dark:bg-white/20 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+        <span id="totalTimeDisplay" class="w-10 shrink-0">00:00</span>
       </div>
 
       <!-- 操作ボタン群 -->
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between gap-1.5">
         <!-- 再生速度コントロール（アップ・ダウン式） -->
-        <div class="flex items-center bg-black/10 dark:bg-white/10 rounded-lg border border-black/10 dark:border-white/10 p-0.5 text-xs font-mono">
-          <button id="speedDownBtn" class="w-6 h-6 flex items-center justify-center font-bold hover:bg-black/10 dark:hover:bg-white/10 rounded transition" title="速度を下げる">
+        <div class="flex items-center bg-black/10 dark:bg-white/10 rounded-lg border border-black/10 dark:border-white/10 p-0.5 text-xs font-mono shrink-0">
+          <button id="speedDownBtn" class="touch-hit-target w-7 h-7 sm:w-6 sm:h-6 flex items-center justify-center font-bold hover:bg-black/10 dark:hover:bg-white/10 rounded transition" title="速度を下げる" aria-label="再生速度を下げる">
             －
           </button>
-          <span id="speedDisplay" class="w-11 text-center font-bold">1.2x</span>
-          <button id="speedUpBtn" class="w-6 h-6 flex items-center justify-center font-bold hover:bg-black/10 dark:hover:bg-white/10 rounded transition" title="速度を上げる">
+          <span id="speedDisplay" class="w-10 sm:w-11 text-center font-bold select-none">1.2x</span>
+          <button id="speedUpBtn" class="touch-hit-target w-7 h-7 sm:w-6 sm:h-6 flex items-center justify-center font-bold hover:bg-black/10 dark:hover:bg-white/10 rounded transition" title="速度を上げる" aria-label="再生速度を上げる">
             ＋
           </button>
         </div>
 
         <!-- メイン再生操作 -->
-        <div class="flex items-center gap-3 sm:gap-5">
-          <button onclick="seekRelative(-10)" class="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition text-xs sm:text-sm font-bold opacity-80" title="10秒戻る">
+        <div class="flex items-center gap-1.5 sm:gap-5">
+          <button onclick="seekRelative(-10)" class="min-w-[44px] min-h-[44px] px-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition text-xs sm:text-sm font-bold opacity-80 flex items-center justify-center" title="10秒戻る" aria-label="10秒戻る">
             ↺ 10
           </button>
 
-          <button id="playPauseBtn" class="w-11 h-11 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center shadow-lg transition transform active:scale-95 text-lg">
+          <button id="playPauseBtn" class="w-11 h-11 shrink-0 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center shadow-lg transition transform active:scale-95 text-lg" aria-label="再生・一時停止">
             ▶
           </button>
 
-          <button onclick="seekRelative(30)" class="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition text-xs sm:text-sm font-bold opacity-80" title="30秒進む">
+          <button onclick="seekRelative(30)" class="min-w-[44px] min-h-[44px] px-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition text-xs sm:text-sm font-bold opacity-80 flex items-center justify-center" title="30秒進む" aria-label="30秒進む">
             30 ↻
           </button>
         </div>
 
         <!-- 自動スクロール追従 ON/OFF -->
-        <button id="autoScrollToggle" class="text-[11px] px-2.5 py-1.5 rounded-md border border-black/10 dark:border-white/10 font-medium flex items-center gap-1.5 opacity-80 hover:opacity-100 transition" title="音声に合わせて自動スクロール">
+        <button id="autoScrollToggle" class="touch-hit-target min-h-[36px] text-[11px] px-2.5 py-1.5 rounded-md border border-black/10 dark:border-white/10 font-medium flex items-center gap-1.5 opacity-80 hover:opacity-100 transition shrink-0" title="音声に合わせて自動スクロール">
           <span>追従</span>
-          <span id="autoScrollIndicator" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="autoScrollIndicator" class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
         </button>
       </div>
     </div>
@@ -259,7 +339,7 @@
         try {
           const keys = await caches.keys();
           for (const key of keys) {
-            if (key !== "audiobook-v3") {
+            if (key !== "audiobook-v4") {
               await caches.delete(key);
             }
           }
@@ -956,7 +1036,8 @@
     }
 
     function setTheme(theme) {
-      document.body.className = `theme-${theme} h-screen overflow-hidden flex flex-col font-mincho transition-colors duration-300 select-text`;
+      document.body.classList.remove("theme-dark", "theme-sepia", "theme-light");
+      document.body.classList.add(`theme-${theme}`);
     }
 
     function setFontSize(size) {

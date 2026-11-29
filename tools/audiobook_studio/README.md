@@ -69,8 +69,9 @@
   - `core.py`: Markdown解析（章分割）・区分判定・辞書置換・キャッシュ計算
   - `tts_engine.py`: Azure TTS / Edge-TTS / AivisSpeech / VOICEVOX / COEIROINK アダプター
   - `audio_utils.py`: MP3/WAV時間算出・結合・タイムスタンプ生成
-  - `exporter.py`: 章単位の配布アセット出力
+  - `exporter.py`: 章単位の配布アセット出力・リーダーUIテンプレート同期
   - `static/index.html`: 単一ファイルWebUI（Tailwind CSS）
+  - `reader/`: 読者ビュー（PWAリーダー）のテンプレート正本（`index.html` / `manifest.json` / `sw.js`）
   - `data/`
     - `dictionary.json`: 置換辞書
     - `voice_presets.json`: 5区分のデフォルトボイス設定

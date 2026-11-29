@@ -1,0 +1,18 @@
+{
+  "name": "オムニバス短編集 〜 観察者の記録",
+  "short_name": "観察者の記録",
+  "description": "AIと人間の境界線に生じる摩擦と余韻を記録したオムニバス小説オーディオブック",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#121214",
+  "theme_color": "#18181b",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data/images/cover.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

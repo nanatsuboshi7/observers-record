@@ -9,7 +9,40 @@ SRC_IMAGES_DIR = os.path.join(BASE_DIR, "src", "images")
 DIST_DIR = os.path.join(BASE_DIR, "dist", "audiobook")
 DIST_DATA_DIR = os.path.join(DIST_DIR, "data")
 DIST_IMAGES_DIR = os.path.join(DIST_DATA_DIR, "images")
+READER_TEMPLATE_DIR = os.path.join(os.path.dirname(__file__), "reader")
 READER_CONFIG_PATH = os.path.join(os.path.dirname(__file__), "data", "reader_config.json")
+
+
+def sync_reader_assets() -> int:
+    """
+    tools/audiobook_studio/reader/ のテンプレート正本（index.html, manifest.json, sw.js 等）を
+    dist/audiobook/ へ同期する。新規または内容が更新されたファイルのみ書き出し、更新件数を返す。
+    """
+    if not os.path.isdir(READER_TEMPLATE_DIR):
+        return 0
+
+    os.makedirs(DIST_DIR, exist_ok=True)
+    copied_count = 0
+
+    for name in sorted(os.listdir(READER_TEMPLATE_DIR)):
+        if name.startswith("."):
+            continue
+        src_path = os.path.join(READER_TEMPLATE_DIR, name)
+        if not os.path.isfile(src_path):
+            continue
+
+        dst_path = os.path.join(DIST_DIR, name)
+        needs_copy = not os.path.exists(dst_path)
+        if not needs_copy:
+            with open(src_path, "rb") as sf, open(dst_path, "rb") as df:
+                if sf.read() != df.read():
+                    needs_copy = True
+
+        if needs_copy:
+            shutil.copy2(src_path, dst_path)
+            copied_count += 1
+
+    return copied_count
 
 
 def load_reader_config() -> Dict[str, Any]:
@@ -70,6 +103,7 @@ def export_chapter(
     配布用の同期JSON、MP3、および file:// 直接起動用の book_bundle.js を dist/audiobook/data/ に出力する。
     """
     os.makedirs(DIST_DATA_DIR, exist_ok=True)
+    sync_reader_assets()
     sync_images()
     out_mp3_name = f"{chapter_id}.mp3"
     out_mp3_path = os.path.join(DIST_DATA_DIR, out_mp3_name)

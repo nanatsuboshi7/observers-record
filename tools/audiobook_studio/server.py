@@ -27,7 +27,7 @@ from .tts_engine import (
     resolve_edge_fallback_voice,
 )
 from .audio_utils import get_audio_duration_ms
-from .exporter import export_chapter, sync_images
+from .exporter import export_chapter, sync_images, sync_reader_assets
 from .state_manager import (
     load_project_state,
     get_block_state,
@@ -524,6 +524,9 @@ class AudiobookStudioHandler(SimpleHTTPRequestHandler):
         self.wfile.write(data)
 
 def run(host: str = "127.0.0.1", port: int = 8000):
+    synced_reader = sync_reader_assets()
+    if synced_reader > 0:
+        print(f" [ASSETS] リーダーUIアセットを同期しました ({synced_reader} ファイル更新)")
     copied_images = sync_images()
     if copied_images > 0:
         print(f" [ASSETS] 画像アセットを同期しました ({copied_images} ファイル更新)")

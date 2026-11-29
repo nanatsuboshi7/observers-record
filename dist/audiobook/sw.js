@@ -1,11 +1,11 @@
-const CACHE_NAME = "audiobook-v3";
+const CACHE_NAME = "audiobook-v4";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
-  // 古いキャッシュ (audiobook-v1 等) をすべて削除
+  // 古いキャッシュ (audiobook-v1〜v3 等) をすべて削除
   event.waitUntil(
     caches.keys().then((keys) => {
       return Promise.all(keys.map((key) => caches.delete(key)));

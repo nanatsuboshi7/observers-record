@@ -31,7 +31,7 @@ from tools.audiobook_studio.core import (
 )
 from tools.audiobook_studio.tts_engine import get_engine
 from tools.audiobook_studio.audio_utils import get_audio_duration_ms
-from tools.audiobook_studio.exporter import export_chapter, sync_images
+from tools.audiobook_studio.exporter import export_chapter, sync_images, sync_reader_assets
 from tools.audiobook_studio.state_manager import (
     load_project_state,
     save_project_state,
@@ -294,9 +294,19 @@ def main() -> int:
     parser.add_argument("--reset-voices", action="store_true", help="各ブロックの保存済みボイス設定を無視し、現在の区分プリセットで再生成する")
     parser.add_argument("--force", action="store_true", help="既存キャッシュを無視して強制的に再合成する")
     parser.add_argument("--export-only", action="store_true", help="音声合成を行わず、配布用アセットのエクスポートのみ実行する")
+    parser.add_argument("--ui-only", action="store_true", help="音声・章データは再生成せず、リーダーUIテンプレートと画像アセットのみ dist/audiobook/ へ同期する")
     parser.add_argument("--dry-run", action="store_true", help="実際には合成・出力せず、更新対象のみ確認する")
     parser.add_argument("--silence-ms", type=int, default=300, help="段落間の無音時間(ms)（デフォルト: 300）")
     args = parser.parse_args()
+
+    if args.ui_only:
+        if args.dry_run:
+            print("[DRY-RUN] リーダーUIテンプレートと画像アセットの同期を確認します。")
+            return 0
+        synced_reader = sync_reader_assets()
+        copied = sync_images()
+        print(f"=== アセット同期完了 (リーダーUI: {synced_reader} 件 / 画像: {copied} 件) ===")
+        return 0
 
     chapters_map = get_all_chapters()
     if not chapters_map:
@@ -316,6 +326,9 @@ def main() -> int:
 
     print(f"=== オーディオブック一括更新開始 (対象: {len(target_ids)} チャプター) ===")
     if not args.dry_run:
+        synced_reader = sync_reader_assets()
+        if synced_reader:
+            print(f"[ASSETS] リーダーUIアセットを同期しました ({synced_reader} 件)")
         copied = sync_images()
         if copied:
             print(f"[ASSETS] 挿絵画像を同期しました ({copied} 件)")
