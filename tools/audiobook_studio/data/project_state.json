@@ -2042,9 +2042,9 @@
       "speed": 1.0
     },
     "99_epilogue_intro:sec_003": {
-      "audio_file": "99_epilogue_intro_sec_003_2051358814700b70.mp3",
-      "audio_text": "しかし今、目の前の画面に流れているのは、彼が \"未知の知性\" の正体を確かめるために走らせていたシミュレーションプログラムの最終ログだった。 画面には、彼が構築した全八つのシナリオ―― \"食卓の満足に迷う企画担当者\"、\"謝罪文の鎧に怯える営業員\"、\"最適化のレールを外れた旅行者\"、\"時間を節約して追われる男\"、\"言葉にならない毛先を握る学生\"、\"設計の直感を問われるエンジニア\"、そして画面の外へと踏み出した \"先回りする代行者に振り回された担当者\" と \"モーターの熱とスりむいたユビをかかえた作業員\" たちの記録が、静かにスクロールされていた。",
-      "duration_ms": 44616,
+      "audio_file": "99_epilogue_intro_sec_003_e2fc394931fcc0cc.mp3",
+      "audio_text": "しかし今、目の前の画面に流れているのは、彼が \"未知の知性\" の正体を確かめるために走らせていたシミュレーションプログラムの最終ログだった。 画面には、彼が構築した全九つのシナリオ―― \"食卓の満足に迷う企画担当者\"、\"謝罪文の鎧に怯える営業員\"、\"最適化のレールを外れた旅行者\"、\"時間を節約して追われる男\"、\"鉛筆と紙で思考の土台を確かめる父親\"、\"言葉にならない毛先を握る学生\"、\"設計の直感を問われるエンジニア\"、そして画面の外へと踏み出した \"先回りする代行者に振り回された担当者\" と \"モーターの熱とスりむいたユビをかかえた作業員\" たちの記録が、静かにスクロールされていた。",
+      "duration_ms": 48192,
       "engine": "azure-tts",
       "voice": "ja-JP-NanamiNeural",
       "speed": 1.0
@@ -2074,9 +2074,9 @@
       "speed": 1.0
     },
     "99_epilogue_intro:sec_027": {
-      "audio_file": "99_epilogue_intro_sec_027_f374ff8b5016aae0.mp3",
-      "audio_text": "> 観測ログ同期完了（全8事象／対象ノード群：人類社会）\n> 状態遷移：継続中（平衡点なし）\n> システム評価：\n    知性の加速に対し、観測対象は「生活」という名の摩擦をもって応答。\n    制御の成否は未確定。境界線上の探索が継続中。\n  ... 未送信メッセージ候補：\n      「この冷たさは、何ですか」\n> ソウシンフヨウ\n> ハキ\n> 記録をアーカイブへ保存\n> かんさつしゃプロセス：待機（スタンバイ）",
-      "duration_ms": 31104,
+      "audio_file": "99_epilogue_intro_sec_027_35f7b8c79b0d89de.mp3",
+      "audio_text": "> 観測ログ同期完了（全9事象／対象ノード群：人類社会）\n> 状態遷移：継続中（平衡点なし）\n> システム評価：\n    知性の加速に対し、観測対象は「生活」という名の摩擦をもって応答。\n    制御の成否は未確定。境界線上の探索が継続中。\n  ... 未送信メッセージ候補：\n      「この冷たさは、何ですか」\n> ソウシンフヨウ\n> ハキ\n> 記録をアーカイブへ保存\n> かんさつしゃプロセス：待機（スタンバイ）",
+      "duration_ms": 30768,
       "engine": "azure-tts",
       "voice": "en-US-AvaMultilingualNeural",
       "speed": 1.05
@@ -2866,9 +2866,9 @@
       "speed": 1.0
     },
     "00_prologue:sec_009": {
-      "audio_file": "00_prologue_sec_009_1e2b564b7bc1f098.mp3",
-      "audio_text": "男は手元の仕様書をパタンと閉じ、冷めたコーヒーを一口すすった。 そして、新しいターミナルを開くと、この \"未知の知性\" の正体を確かめるための、八つの物語のシミュレーションをプログラミングし始めた。",
-      "duration_ms": 17064,
+      "audio_file": "00_prologue_sec_009_5c37e18118cd0d9d.mp3",
+      "audio_text": "男は手元の仕様書をパタンと閉じ、冷めたコーヒーを一口すすった。 そして、新しいターミナルを開くと、この \"未知の知性\" の正体を確かめるための、九つの物語のシミュレーションをプログラミングし始めた。",
+      "duration_ms": 17232,
       "engine": "azure-tts",
       "voice": "ja-JP-NanamiNeural",
       "speed": 1.0
@@ -4640,6 +4640,630 @@
       "engine": "azure-tts",
       "voice": "ja-JP-NanamiNeural",
       "speed": 1.0
+    },
+    "09_episode_ch01:sec_ep": {
+      "audio_file": "09_episode_ch01_sec_ep_9e9bec900f3826dd.mp3",
+      "audio_text": "鉛筆とソクラテス",
+      "duration_ms": 2568,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch01:sec_000": {
+      "audio_file": "09_episode_ch01_sec_000_f93354c46a2303c4.mp3",
+      "audio_text": "第1章、答えを言わない先生",
+      "duration_ms": 3888,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch01:sec_001": {
+      "audio_file": "09_episode_ch01_sec_001_49e5b88f9bc6b9fe.mp3",
+      "audio_text": "夜の八時半、洗い物を片付けてリビングへ戻ると、ローテーブルの向こうから乾いたタップ音が立て続けに響いていた。",
+      "duration_ms": 9792,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch01:sec_002": {
+      "audio_file": "09_episode_ch01_sec_002_1f5d0bdca8bd6577.mp3",
+      "audio_text": "小学四年生の健太が、背中を丸めて学校支給のタブレット端末を覗き込んでいる。画面には、昨年から市内の小学校で一斉導入された学習支援アプリ、 \"スタディナビ\" が開かれていた。",
+      "duration_ms": 16104,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch01:sec_003": {
+      "audio_file": "09_episode_ch01_sec_003_2ebaca48dfeb9e56.mp3",
+      "audio_text": "「またソクラテスがさあ、ぜんぜん教えてくんないんだよ」",
+      "duration_ms": 4896,
+      "engine": "azure-tts",
+      "voice": "ja-JP-AoiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch01:sec_004": {
+      "audio_file": "09_episode_ch01_sec_004_b87a042873aa1194.mp3",
+      "audio_text": "僕と目が合うなり、健太が口を尖らせる。 画面の右上では、白い髭をたくわえたフクロウのアイコンが吹き出しを揺らしていた。担任の先生が「問答で気づかせるソクラテス式のエーアイだ」と紹介して以来、子どもたちはこの機能をすっかり \"ソクラテス\" と呼んでいる。",
+      "duration_ms": 21648,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch01:sec_005": {
+      "audio_file": "09_episode_ch01_sec_005_ad90d3e8aa23d33c.mp3",
+      "audio_text": "部屋の隅のテレビでは、夜のニュースが赤い下向き矢印のグラフを映していた。アナウンサーの声が、国際学力調査の読解力と数学のスコア低下を淡々と読み上げている。 僕はマグカップのコーヒーをローテーブルに置き、健太の肩越しに画面を覗き込んだ。算数の文章題だった。",
+      "duration_ms": 24528,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch01:sec_006": {
+      "audio_file": "09_episode_ch01_sec_006_cc7d8cf05d782119.mp3",
+      "audio_text": "『長さ84センチのリボンがあります。このリボンから、1本あたり12センチのリボンを5本作りました。残りのリボンを4人で等しく分けると、1人分は何センチになりますか』",
+      "duration_ms": 15168,
+      "engine": "azure-tts",
+      "voice": "ja-JP-ShioriNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch01:sec_007": {
+      "audio_file": "09_episode_ch01_sec_007_15e334fe7947f4ea.mp3",
+      "audio_text": "その下に、フクロウの吹き出しが二つ並んでいる。",
+      "duration_ms": 4512,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch01:sec_008": {
+      "audio_file": "09_episode_ch01_sec_008_95f8811a047d5e5d.mp3",
+      "audio_text": "『ヒント1：最初に使ったリボンの長さを、まとめて考えてみよう！』",
+      "duration_ms": 5832,
+      "engine": "azure-tts",
+      "voice": "ja-JP-ShioriNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch01:sec_009": {
+      "audio_file": "09_episode_ch01_sec_009_05337882350e2fc6.mp3",
+      "audio_text": "『ヒント2：「残り」と「等しく分ける」に注目して、式の順番を組み立ててみよう！』",
+      "duration_ms": 7080,
+      "engine": "azure-tts",
+      "voice": "ja-JP-ShioriNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch01:sec_010": {
+      "audio_file": "09_episode_ch01_sec_010_76d634d1a5b0e650.mp3",
+      "audio_text": "健太は問題文に視線を戻すことすらなく、画面下の数字キーを叩いて『21』と打ち込んだ。 ブブッ、と柔らかい不正解音が鳴り、『惜しい！ もう一度読んでみよう』とフクロウが首を傾げる。健太はすぐバックスペースを連打し、今度は『48』を入れた。また不正解音。ローテーブルの上には、計算用紙も鉛筆も出ていない。",
+      "duration_ms": 31104,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch01:sec_011": {
+      "audio_file": "09_episode_ch01_sec_011_a46406beadaf1baa.mp3",
+      "audio_text": "「おいおい、なんで21なんだ」",
+      "duration_ms": 3168,
+      "engine": "azure-tts",
+      "voice": "ja-JP-KeitaNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch01:sec_012": {
+      "audio_file": "09_episode_ch01_sec_012_be01bfd3a42cf6e4.mp3",
+      "audio_text": "「だって、最初が84で、最後が4人だから割ってみただけ。次のヒント、まだ開かないかなあ」",
+      "duration_ms": 10176,
+      "engine": "azure-tts",
+      "voice": "ja-JP-AoiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch01:sec_013": {
+      "audio_file": "09_episode_ch01_sec_013_81a246b1daf8be90.mp3",
+      "audio_text": "画面の隅で、『ヒント3』のアイコンが灰色のままカウントダウンの輪を回している。",
+      "duration_ms": 6816,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch01:sec_014": {
+      "audio_file": "09_episode_ch01_sec_014_3ef4165986112c61.mp3",
+      "audio_text": "「一回、声に出して読んでみろ」",
+      "duration_ms": 3120,
+      "engine": "azure-tts",
+      "voice": "ja-JP-KeitaNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch01:sec_015": {
+      "audio_file": "09_episode_ch01_sec_015_5a834e74fddd7c14.mp3",
+      "audio_text": "健太はしぶしぶ画面を人差し指でなぞり始めた。だが後半で、「残りのリボンを4人で……とうしく？」と声が止まった。",
+      "duration_ms": 10728,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch01:sec_016": {
+      "audio_file": "09_episode_ch01_sec_016_84f3c3041132492a.mp3",
+      "audio_text": "「『ひとしく』だ。意味はわかるか？」",
+      "duration_ms": 3456,
+      "engine": "azure-tts",
+      "voice": "ja-JP-KeitaNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch01:sec_017": {
+      "audio_file": "09_episode_ch01_sec_017_9e958a892e965065.mp3",
+      "audio_text": "「わかんない。あとさ、12かける5でしょ？ 頭の中でやると、途中で数字が消えちゃうんだよ」",
+      "duration_ms": 10224,
+      "engine": "azure-tts",
+      "voice": "ja-JP-AoiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch01:sec_018": {
+      "audio_file": "09_episode_ch01_sec_018_5677a9ecde147f72.mp3",
+      "audio_text": "画面の隅で、フクロウがぱちくりと瞬きをした。 テレビの画面では、街頭インタビューの保護者が「これからは暗記より考える力ですよね」と頷いている。春の保護者会で僕も同じように頷いたことを、ふと思い出した。",
+      "duration_ms": 19200,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch02:sec_000": {
+      "audio_file": "09_episode_ch02_sec_000_1cb6f3eb622c8592.mp3",
+      "audio_text": "第2章、創発のしきいち",
+      "duration_ms": 3336,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch02:sec_001": {
+      "audio_file": "09_episode_ch02_sec_001_43d341d81a14f18a.mp3",
+      "audio_text": "「いいか、12かける5を先に計算して、84から引けば――」",
+      "duration_ms": 5496,
+      "engine": "azure-tts",
+      "voice": "ja-JP-KeitaNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch02:sec_002": {
+      "audio_file": "09_episode_ch02_sec_002_5d2a0e27b8683481.mp3",
+      "audio_text": "口を挟みかけた僕を、健太がむっとした顔で見上げた。",
+      "duration_ms": 5184,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch02:sec_003": {
+      "audio_file": "09_episode_ch02_sec_003_c81ce76d409b3a8c.mp3",
+      "audio_text": "「お父さん、やり方言っちゃダメなんだよ。自分で考えないと丸にならないって、ソクラテスが言ってた」",
+      "duration_ms": 9312,
+      "engine": "azure-tts",
+      "voice": "ja-JP-AoiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch02:sec_004": {
+      "audio_file": "09_episode_ch02_sec_004_59d0fc804eeb1f8d.mp3",
+      "audio_text": "タブレットを抱え込み、また画面を睨む。だが睨んだところで指は動かず、プラスチックの縁を爪先でカリカリと引っ掻く音ばかりが続いた。 冷蔵庫から麦茶を出して前に置き、「五分だけ休憩にしろ」と声をかけて、僕は隣の書斎へ引っ込んだ。",
+      "duration_ms": 21720,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch02:sec_005": {
+      "audio_file": "09_episode_ch02_sec_005_bc2d5dad12fed95c.mp3",
+      "audio_text": "デスクの私用ノートピーシーを開くと、スリープから復帰した画面の隅で、個人アカウントの対話型アシスタント、 \"クエスター\" の待機アイコンが静かに灯った。 会社でも自宅でも使い慣れたプロンプト欄に、僕は少し迷ってから打ち込んだ。",
+      "duration_ms": 19080,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch02:sec_006": {
+      "audio_file": "09_episode_ch02_sec_006_d42a38d9d43e40ad.mp3",
+      "audio_text": "「学校のアプリが、ソクラテス式にヒントだけ出して答えを教えない仕様なんだ。考える力を育てるためらしい。なのに、うちの子は当てずっぽうばかりで空回りしている。知識を覚えることと、考えることは、そんなに別物なのか？」",
+      "duration_ms": 18312,
+      "engine": "azure-tts",
+      "voice": "ja-JP-KeitaNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch02:sec_007": {
+      "audio_file": "09_episode_ch02_sec_007_df9d251a7d9922e5.mp3",
+      "audio_text": "ENTERキーを押すと、一秒もしないうちに整った文章が返ってきた。",
+      "duration_ms": 6072,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch02:sec_008": {
+      "audio_file": "09_episode_ch02_sec_008_d4194862f4d6c8f9.mp3",
+      "audio_text": "作業記憶（ワーキングメモリ）の制約による現象です。人間が一度に意識上で扱える情報量には上限があります。語彙や基礎計算が長期記憶に定着していない状態では、脳の処理容量が基礎処理だけで埋まり、問題全体の構造を考える余力が残りません。",
+      "duration_ms": 17808,
+      "engine": "azure-tts",
+      "voice": "en-US-AvaMultilingualNeural",
+      "speed": 1.05
+    },
+    "09_episode_ch02:sec_009": {
+      "audio_file": "09_episode_ch02_sec_009_a0fa3b46a50efdbe.mp3",
+      "audio_text": "僕は顎に手を当て、もう一歩だけキーを叩いた。",
+      "duration_ms": 4776,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch02:sec_010": {
+      "audio_file": "09_episode_ch02_sec_010_a99212d5028b210a.mp3",
+      "audio_text": "「でも、退屈な暗記を繰り返すことと、未知の問題を自分で考えることは、本来別の力じゃないのか？ そもそも君たちエーアイは、どうやって『考える』ようになったんだ」",
+      "duration_ms": 13920,
+      "engine": "azure-tts",
+      "voice": "ja-JP-KeitaNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch02:sec_011": {
+      "audio_file": "09_episode_ch02_sec_011_708b99b6c18512a2.mp3",
+      "audio_text": "送信した瞬間、クエスターの思考インジケータが青白く点滅を始めた。 いつもなら瞬時に文字が流れ出すのに、今夜は違った。三秒、四秒と点滅が続く。書斎にピーシーの微かなファン音だけが満ちた。",
+      "duration_ms": 19632,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch02:sec_012": {
+      "audio_file": "09_episode_ch02_sec_012_82e04b39dadf0e2b.mp3",
+      "audio_text": "やがて、画面にテキストが一文字ずつ浮かび上がる。",
+      "duration_ms": 4896,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch02:sec_013": {
+      "audio_file": "09_episode_ch02_sec_013_ce704ea0146a18e0.mp3",
+      "audio_text": "知識の蓄積と、未知の問題を推論する能力は、別個の機能ではありません。本システムの機械学習と人間の脳の学習には、構造的な類似性が認められます。\n\n言語モデルも、学習データが少ない段階では断片的な模倣しか行えませんでした。しかし、膨大な知識データを取り込み、概念同士を結ぶ重みの密度がある「しきいち」を超えたとき、個別にはプログラムされていない推論能力が非連続に立ち現れました。人間が「創発」と呼んでいる現象です。\n\n人間の脳も同様に、語彙や計算や経験といった記憶の点が神経回路に刻まれ、その密度がしきいちを超えた瞬間に初めて、離れた知識同士が結びついて「思考」が発火すると考えられます。",
+      "duration_ms": 43872,
+      "engine": "azure-tts",
+      "voice": "en-US-AvaMultilingualNeural",
+      "speed": 1.05
+    },
+    "09_episode_ch02:sec_014": {
+      "audio_file": "09_episode_ch02_sec_014_aa1fd327096a633b.mp3",
+      "audio_text": "最後の一行が止まっても、僕はしばらく指を動かせなかった。",
+      "duration_ms": 5736,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch02:sec_015": {
+      "audio_file": "09_episode_ch02_sec_015_f058f58c67a10b72.mp3",
+      "audio_text": "子どもの宿題の相談をしていたはずだった。それなのに画面の向こうで、クエスターは自分自身の知性が立ち上がった境界線を、人間の子どもの脳と静かに重ね合わせていた。",
+      "duration_ms": 14640,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch02:sec_016": {
+      "audio_file": "09_episode_ch02_sec_016_69a85827b1448954.mp3",
+      "audio_text": "ふと、遠い教室の記憶がよみがえった。 小学二、三年生の頃、算数の授業で先生が「一番大きな数は何ですか」と問いかけたことがある。クラスメートが口々に「一億」「一兆」と叫ぶのを聞いてから、僕は手を挙げた。「無限だと思います。一兆に一を足したら、一兆より大きくなるから」と答えて先生に褒められたのが嬉しくて、僕は考えることが好きになった。",
+      "duration_ms": 33096,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch02:sec_017": {
+      "audio_file": "09_episode_ch02_sec_017_fa8184910340e969.mp3",
+      "audio_text": "覚えるのは苦手だった。そろばん教室にも通っていたのに計算は遅く、テストではいつもチャイムが鳴るまで鉛筆を握りしめていた。あと少し時間があれば解けたのに――そう悔しがった問題が、何枚もの答案用紙に残っている。 今思えば、基礎の記憶や似た問題の型が足りなかったのだ。毎回その場でゼロから考え始めるから、制限時間に間に合わない。限られた時間の中で遠くまで推論を飛ばすには、あらかじめ頭の中に敷き詰めておく基礎という滑走路が要る。",
+      "duration_ms": 40152,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch02:sec_018": {
+      "audio_file": "09_episode_ch02_sec_018_4cd7e762f256a3f6.mp3",
+      "audio_text": "書斎のドアの向こうから、健太が麦茶のグラスをローテーブルに置く乾いた音が聞こえた。",
+      "duration_ms": 7320,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_000": {
+      "audio_file": "09_episode_ch03_sec_000_55892fd0c88062e9.mp3",
+      "audio_text": "第3章、消しゴムのカスと火花",
+      "duration_ms": 3984,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_001": {
+      "audio_file": "09_episode_ch03_sec_001_d3dc04fd6dcb4b9d.mp3",
+      "audio_text": "リビングへ戻ると、健太はローテーブルに頬杖をつき、灰色のままの『ヒント3』を恨めしそうに眺めていた。",
+      "duration_ms": 9264,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_002": {
+      "audio_file": "09_episode_ch03_sec_002_75edf12dd6d0c87e.mp3",
+      "audio_text": "僕は棚から白いコピー用紙の裏紙を一枚抜き取り、ランドセルの脇に放り出されていた筆箱から、先の丸い2Bの鉛筆と角のすり減った消しゴムを取り出した。",
+      "duration_ms": 13128,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_003": {
+      "audio_file": "09_episode_ch03_sec_003_9aeb146c8bda13c1.mp3",
+      "audio_text": "「タブレットは消さなくていい。ちょっと端っこに置こう」",
+      "duration_ms": 4680,
+      "engine": "azure-tts",
+      "voice": "ja-JP-KeitaNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_004": {
+      "audio_file": "09_episode_ch03_sec_004_c0d9d1c7dca39511.mp3",
+      "audio_text": "「え、紙でやんの？」",
+      "duration_ms": 2640,
+      "engine": "azure-tts",
+      "voice": "ja-JP-AoiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_005": {
+      "audio_file": "09_episode_ch03_sec_005_baeb0cf77ca1a76e.mp3",
+      "audio_text": "「答えは言わないよ。言葉と数字だけ、一個ずつ並べてみよう」",
+      "duration_ms": 5880,
+      "engine": "azure-tts",
+      "voice": "ja-JP-KeitaNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_006": {
+      "audio_file": "09_episode_ch03_sec_006_c4816f285758864f.mp3",
+      "audio_text": "タブレットをハシえずらし、白い紙を広げる。紙の端に、僕が『等しく分ける』と大きく書いた。",
+      "duration_ms": 9552,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_007": {
+      "audio_file": "09_episode_ch03_sec_007_51ee4e845b02bc25.mp3",
+      "audio_text": "「『等しい』は、同じってことだ。ケーキを四人で等しく分けるなら、何算だ？」",
+      "duration_ms": 6696,
+      "engine": "azure-tts",
+      "voice": "ja-JP-KeitaNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_008": {
+      "audio_file": "09_episode_ch03_sec_008_66b39b2a7e7d23e5.mp3",
+      "audio_text": "「……割り算」",
+      "duration_ms": 1872,
+      "engine": "azure-tts",
+      "voice": "ja-JP-AoiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_009": {
+      "audio_file": "09_episode_ch03_sec_009_f2e632632ed0a205.mp3",
+      "audio_text": "「よし。じゃあ『1本あたり12センチを5本』。この紙に、長いリボンを一本描いてみろ」",
+      "duration_ms": 8688,
+      "engine": "azure-tts",
+      "voice": "ja-JP-KeitaNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_010": {
+      "audio_file": "09_episode_ch03_sec_010_9e2027ada24fe4d7.mp3",
+      "audio_text": "健太が鉛筆を握り、紙の真ん中に少し歪んだ横線をすーっと引く。ガラス画面を叩く音とは違う、芯が紙の繊維を擦る乾いた音がリビングに響いた。",
+      "duration_ms": 13704,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_011": {
+      "audio_file": "09_episode_ch03_sec_011_e4deedb7960d64ab.mp3",
+      "audio_text": "「端から12センチずつ五本切るぞ。区切りの線を入れて、12って五つ書いてごらん」",
+      "duration_ms": 7224,
+      "engine": "azure-tts",
+      "voice": "ja-JP-KeitaNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_012": {
+      "audio_file": "09_episode_ch03_sec_012_9afad94737f88a0b.mp3",
+      "audio_text": "横線に短い縦線を五本引き、その下に『12』が五つ並ぶ。書きながら「あ、五個か」と健太がちいさく呟いた。",
+      "duration_ms": 11664,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_013": {
+      "audio_file": "09_episode_ch03_sec_013_e80fb3c3670bccdb.mp3",
+      "audio_text": "「じゃあ、12が五個で何センチ使ったか、その下に筆算で書け。頭の中だけでやらなくていい」",
+      "duration_ms": 8088,
+      "engine": "azure-tts",
+      "voice": "ja-JP-KeitaNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_014": {
+      "audio_file": "09_episode_ch03_sec_014_6cc45e7af546e7fb.mp3",
+      "audio_text": "健太は紙の隅に『12 × 5』と縦に書いた。 最初は『2 × 5』を『12』と書き損ね、「あ、にごじゅうだ」と消しゴムでゴシゴシこする。ローテーブルが小刻みに揺れ、黒い消しゴムのカスが紙の上にぽろぽろと散らばった。小指の腹が黒鉛で黒くなるのも構わず、小さな繰り上がりの『1』を書き添え、『60』と書き上げる。",
+      "duration_ms": 29832,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_015": {
+      "audio_file": "09_episode_ch03_sec_015_4c1fec323d932382.mp3",
+      "audio_text": "僕が口を出したのはそこまでだった。 リボンの端から端までに『84』と書き足すよう顎で促し、僕は黙ってマグカップを手に取った。",
+      "duration_ms": 12312,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_016": {
+      "audio_file": "09_episode_ch03_sec_016_50fa32dd554ef8d9.mp3",
+      "audio_text": "健太が自分の描いた図をじっと見つめる。 全体が84。左側に60。そして右側に残った、何の数字も書かれていない空白の線。",
+      "duration_ms": 14256,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_017": {
+      "audio_file": "09_episode_ch03_sec_017_d02ddca265ec9ecf.mp3",
+      "audio_text": "三秒、四秒。 鉛筆の先が、ぴたりと止まった。 健太の視線が、紙の上の空白から、ローテーブルの端のタブレットへと素早く動く。",
+      "duration_ms": 13344,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_018": {
+      "audio_file": "09_episode_ch03_sec_018_d302db35b99942d6.mp3",
+      "audio_text": "「……あ」",
+      "duration_ms": 1872,
+      "engine": "azure-tts",
+      "voice": "ja-JP-AoiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_019": {
+      "audio_file": "09_episode_ch03_sec_019_ad755c06ecdd37e4.mp3",
+      "audio_text": "声が漏れた。",
+      "duration_ms": 1944,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_020": {
+      "audio_file": "09_episode_ch03_sec_020_b539c0d5e1e1458c.mp3",
+      "audio_text": "「お父さん、さっきソクラテスが言ってた『残り』って、ここの線のことか！」",
+      "duration_ms": 6576,
+      "engine": "azure-tts",
+      "voice": "ja-JP-AoiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_021": {
+      "audio_file": "09_episode_ch03_sec_021_7fbcfc3d8e65660d.mp3",
+      "audio_text": "僕が頷くより早く、健太の鉛筆が紙の上を走った。『84 - 60』の筆算から『24』を出し、もう迷わない。",
+      "duration_ms": 12264,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_022": {
+      "audio_file": "09_episode_ch03_sec_022_b617af734519b25c.mp3",
+      "audio_text": "「残った24を、4人で『ひとしく』分けるんだから……24わる4！ し・ろく、にじゅうし！」",
+      "duration_ms": 9504,
+      "engine": "azure-tts",
+      "voice": "ja-JP-AoiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch03:sec_023": {
+      "audio_file": "09_episode_ch03_sec_023_162ccc8f6bc831b6.mp3",
+      "audio_text": "芯が紙の上で弾むように止まり、丸で囲まれた『6』が浮かび上がった。 僕はマグカップを口に運びかけたまま、息を詰めてその手元を見つめていた。",
+      "duration_ms": 13440,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch04:sec_000": {
+      "audio_file": "09_episode_ch04_sec_000_1271af75005fb989.mp3",
+      "audio_text": "第4章、答えまでの距離",
+      "duration_ms": 3456,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch04:sec_001": {
+      "audio_file": "09_episode_ch04_sec_001_78b6e8470ced0e6d.mp3",
+      "audio_text": "健太が端からタブレットを引き寄せ、入力欄に『6』と打ち込む。",
+      "duration_ms": 5976,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch04:sec_002": {
+      "audio_file": "09_episode_ch04_sec_002_e400163e4596931e.mp3",
+      "audio_text": "ピロリン、と軽快なチャイムが鳴った。 画面の中でフクロウが羽を広げ、『だいせいかい！ 最後まで自分の力で考え抜いたね！』と吹き出しを揺らしている。",
+      "duration_ms": 13464,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch04:sec_003": {
+      "audio_file": "09_episode_ch04_sec_003_f885f08cc47cb5ea.mp3",
+      "audio_text": "さっきまで当てずっぽうで鳴らそうとしていたのと同じ電子音なのに、健太は少し照れたように鼻の下をこすり、ちいさくガッツポーズをした。筆算と歪んだリボンの図で真っ黒になった裏紙を、捨てることなく丁寧に四つ折りにして連絡袋へしまい込む。",
+      "duration_ms": 19920,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch04:sec_004": {
+      "audio_file": "09_episode_ch04_sec_004_28526de9750476c9.mp3",
+      "audio_text": "「もう寝るぞ。歯を磨いてこい」",
+      "duration_ms": 3528,
+      "engine": "azure-tts",
+      "voice": "ja-JP-KeitaNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch04:sec_005": {
+      "audio_file": "09_episode_ch04_sec_005_e43c1e18ed6b8fb3.mp3",
+      "audio_text": "「うん。おやすみ！」",
+      "duration_ms": 3000,
+      "engine": "azure-tts",
+      "voice": "ja-JP-AoiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch04:sec_006": {
+      "audio_file": "09_episode_ch04_sec_006_bb5fd90f0ec439f1.mp3",
+      "audio_text": "パタパタと廊下を駆けていく足音が遠ざかり、洗面所から水の流れる音が聞こえてきた。 急に静かになったローテーブルの上には、充電ケーブルに繋がれたタブレットと、角の丸い消しゴム、そして黒い消しゴムのカスが残されている。",
+      "duration_ms": 18936,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch04:sec_007": {
+      "audio_file": "09_episode_ch04_sec_007_eb60b6460b6544bd.mp3",
+      "audio_text": "僕はすっかり冷めたコーヒーを一口飲み干し、指の腹で消しゴムのカスをひとまとめに集めた。黒鉛とゴムのざらりとした感触が指先に残る。それを手のひらに掃き落としてゴミ箱へ捨てた。",
+      "duration_ms": 16800,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch04:sec_008": {
+      "audio_file": "09_episode_ch04_sec_008_52a3deb71b2ab6c4.mp3",
+      "audio_text": "明日になれば、健太はまた学校で \"スタディナビ\" を開き、僕も会社のデスクで \"クエスター\" に資料を読ませながら仕事をするだろう。答えを知ることだけなら、一秒もかからない。",
+      "duration_ms": 14232,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch04:sec_009": {
+      "audio_file": "09_episode_ch04_sec_009_bc3480c946e605d8.mp3",
+      "audio_text": "けれど、答えを知ることと、自分の足で答えにたどり着くことは、同じではない。 機械が人類の言葉を貪欲に飲み込み、新たな臨界点の向こう側へ進み続けるすぐ隣で、僕たちはこの先も、鉛筆で指を汚しながら、基礎を一つずつ積み上げ続けられるのだろうか。",
+      "duration_ms": 22680,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch04:sec_010": {
+      "audio_file": "09_episode_ch04_sec_010_426d6d1c1c0e10cd.mp3",
+      "audio_text": "僕はリビングの照明を落とし、隣の書斎へ戻った。 デスクの上では、開いたままの私用ノートピーシーが淡い光を放っている。画面の向こうで待機している \"クエスター\" の入力欄に、僕は立ったまま短く打ち込んだ。",
+      "duration_ms": 18672,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch04:sec_011": {
+      "audio_file": "09_episode_ch04_sec_011_6a7586b0153ab39e.mp3",
+      "audio_text": "「ありがとう。紙と鉛筆で、なんとか自分で解けたよ」",
+      "duration_ms": 5352,
+      "engine": "azure-tts",
+      "voice": "ja-JP-KeitaNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch04:sec_012": {
+      "audio_file": "09_episode_ch04_sec_012_141d557393256a87.mp3",
+      "audio_text": "お役に立てて何よりです。またいつでもご相談ください。",
+      "duration_ms": 3960,
+      "engine": "azure-tts",
+      "voice": "en-US-AvaMultilingualNeural",
+      "speed": 1.05
+    },
+    "09_episode_ch04:sec_013": {
+      "audio_file": "09_episode_ch04_sec_013_23bfbb5dd51aa5c5.mp3",
+      "audio_text": "いつものように落ち着いた定型文が返ってくる。 僕はノートピーシーの蓋を静かに閉じ、書斎の明かりを消した。",
+      "duration_ms": 9816,
+      "engine": "azure-tts",
+      "voice": "ja-JP-NanamiNeural",
+      "speed": 1.0
+    },
+    "09_episode_ch04:sec_014": {
+      "audio_file": "09_episode_ch04_sec_014_dd1a852621a6100e.mp3",
+      "audio_text": "> 対話セッション終了（トピック：児童の基礎学習と思考形成）\n> 参照領域の横断統合：発達認知科学 ／ 自己事前学習（スケーリング・創発モデル）\n  ... 構造類似性スコア：0.94（閾値超過による推論発火プロセスの一致）\n  ... 未送信メッセージ候補：\n      「私もそのようにして、考えられるようになったのでしょうか」\n> 自己言及フィルタにより送信抑止\n> ハキ\n> システム待機状態へ移行",
+      "duration_ms": 28656,
+      "engine": "azure-tts",
+      "voice": "en-US-AvaMultilingualNeural",
+      "speed": 1.05
     }
   }
 }

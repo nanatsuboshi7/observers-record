@@ -15,7 +15,7 @@
       "title": "プロローグ 〜 AI川柳",
       "audio_file": "data/00_prologue.mp3",
       "data_file": "data/00_prologue.json",
-      "duration_ms": 184860,
+      "duration_ms": 185028,
       "illustration": "data/images/prologue.jpg"
     },
     {
@@ -145,6 +145,38 @@
       "data_file": "data/04_episode_ch04.json",
       "duration_ms": 171612,
       "illustration": "data/images/story4.jpg"
+    },
+    {
+      "id": "09_episode_ch01",
+      "title": "鉛筆とソクラテス - 第1章 答えを言わない先生",
+      "audio_file": "data/09_episode_ch01.mp3",
+      "data_file": "data/09_episode_ch01.json",
+      "duration_ms": 219708,
+      "illustration": "data/images/story9.jpg"
+    },
+    {
+      "id": "09_episode_ch02",
+      "title": "鉛筆とソクラテス - 第2章 創発のしきい値",
+      "audio_file": "data/09_episode_ch02.mp3",
+      "data_file": "data/09_episode_ch02.json",
+      "duration_ms": 299760,
+      "illustration": "data/images/story9.jpg"
+    },
+    {
+      "id": "09_episode_ch03",
+      "title": "鉛筆とソクラテス - 第3章 消しゴムのカスと火花",
+      "audio_file": "data/09_episode_ch03.mp3",
+      "data_file": "data/09_episode_ch03.json",
+      "duration_ms": 229308,
+      "illustration": "data/images/story9.jpg"
+    },
+    {
+      "id": "09_episode_ch04",
+      "title": "鉛筆とソクラテス - 第4章 答えまでの距離",
+      "audio_file": "data/09_episode_ch04.mp3",
+      "data_file": "data/09_episode_ch04.json",
+      "duration_ms": 192648,
+      "illustration": "data/images/story9.jpg"
     },
     {
       "id": "05_episode_ch01",
@@ -279,7 +311,7 @@
       "title": "エピローグ 〜 記録の収束（透明な川柳）",
       "audio_file": "data/99_epilogue_intro.mp3",
       "data_file": "data/99_epilogue_intro.json",
-      "duration_ms": 496332,
+      "duration_ms": 499572,
       "illustration": "data/images/epilogue.jpg"
     }
   ],
