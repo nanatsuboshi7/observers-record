@@ -3,6 +3,8 @@
   "title": "鉛筆とソクラテス - 第3章 消しゴムのカスと火花",
   "illustration": "data/images/story9.jpg",
   "audio_file": "data/09_episode_ch03.mp3",
+  "audio_js_file": "data/audio_js/09_episode_ch03.js",
+  "audio_version": "25c4ec0ad2",
   "duration_ms": 229308,
   "sections": [
     {

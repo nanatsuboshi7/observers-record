@@ -3,6 +3,8 @@
   "title": "AI炊飯器 - 第3章 温度のある答え",
   "illustration": "data/images/story1.jpg",
   "audio_file": "data/01_episode_ch03.mp3",
+  "audio_js_file": "data/audio_js/01_episode_ch03.js",
+  "audio_version": "90977deac3",
   "duration_ms": 149184,
   "sections": [
     {

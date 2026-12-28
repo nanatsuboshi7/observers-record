@@ -3,6 +3,8 @@
   "title": "表紙：オムニバス短編集　〜 観察者の記録",
   "illustration": "data/images/cover.png",
   "audio_file": "data/00_cover.mp3",
+  "audio_js_file": "data/audio_js/00_cover.js",
+  "audio_version": "278eb43e9f",
   "duration_ms": 4128,
   "sections": [
     {

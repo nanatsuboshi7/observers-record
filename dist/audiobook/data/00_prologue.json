@@ -3,6 +3,8 @@
   "title": "プロローグ 〜 AI川柳",
   "illustration": "data/images/prologue.jpg",
   "audio_file": "data/00_prologue.mp3",
+  "audio_js_file": "data/audio_js/00_prologue.js",
+  "audio_version": "25fe796c89",
   "duration_ms": 185028,
   "sections": [
     {

@@ -8,7 +8,9 @@
       "audio_file": "data/00_cover.mp3",
       "data_file": "data/00_cover.json",
       "duration_ms": 4128,
-      "illustration": "data/images/cover.png"
+      "illustration": "data/images/cover.png",
+      "audio_js_file": "data/audio_js/00_cover.js",
+      "audio_version": "278eb43e9f"
     },
     {
       "id": "00_prologue",
@@ -16,7 +18,9 @@
       "audio_file": "data/00_prologue.mp3",
       "data_file": "data/00_prologue.json",
       "duration_ms": 185028,
-      "illustration": "data/images/prologue.jpg"
+      "illustration": "data/images/prologue.jpg",
+      "audio_js_file": "data/audio_js/00_prologue.js",
+      "audio_version": "25fe796c89"
     },
     {
       "id": "01_episode_ch01",
@@ -24,7 +28,9 @@
       "audio_file": "data/01_episode_ch01.mp3",
       "data_file": "data/01_episode_ch01.json",
       "duration_ms": 346020,
-      "illustration": "data/images/story1.jpg"
+      "illustration": "data/images/story1.jpg",
+      "audio_js_file": "data/audio_js/01_episode_ch01.js",
+      "audio_version": "4b9fd86779"
     },
     {
       "id": "01_episode_ch02",
@@ -32,7 +38,9 @@
       "audio_file": "data/01_episode_ch02.mp3",
       "data_file": "data/01_episode_ch02.json",
       "duration_ms": 250152,
-      "illustration": "data/images/story1.jpg"
+      "illustration": "data/images/story1.jpg",
+      "audio_js_file": "data/audio_js/01_episode_ch02.js",
+      "audio_version": "a073f9de39"
     },
     {
       "id": "01_episode_ch03",
@@ -40,7 +48,9 @@
       "audio_file": "data/01_episode_ch03.mp3",
       "data_file": "data/01_episode_ch03.json",
       "duration_ms": 149184,
-      "illustration": "data/images/story1.jpg"
+      "illustration": "data/images/story1.jpg",
+      "audio_js_file": "data/audio_js/01_episode_ch03.js",
+      "audio_version": "90977deac3"
     },
     {
       "id": "01_episode_ch04",
@@ -48,7 +58,9 @@
       "audio_file": "data/01_episode_ch04.mp3",
       "data_file": "data/01_episode_ch04.json",
       "duration_ms": 206436,
-      "illustration": "data/images/story1.jpg"
+      "illustration": "data/images/story1.jpg",
+      "audio_js_file": "data/audio_js/01_episode_ch04.js",
+      "audio_version": "549600b1ed"
     },
     {
       "id": "02_episode_ch01",
@@ -56,7 +68,9 @@
       "audio_file": "data/02_episode_ch01.mp3",
       "data_file": "data/02_episode_ch01.json",
       "duration_ms": 272724,
-      "illustration": "data/images/story2.jpg"
+      "illustration": "data/images/story2.jpg",
+      "audio_js_file": "data/audio_js/02_episode_ch01.js",
+      "audio_version": "e3da336488"
     },
     {
       "id": "02_episode_ch02",
@@ -64,7 +78,9 @@
       "audio_file": "data/02_episode_ch02.mp3",
       "data_file": "data/02_episode_ch02.json",
       "duration_ms": 150456,
-      "illustration": "data/images/story2.jpg"
+      "illustration": "data/images/story2.jpg",
+      "audio_js_file": "data/audio_js/02_episode_ch02.js",
+      "audio_version": "b12be36ba6"
     },
     {
       "id": "02_episode_ch03",
@@ -72,7 +88,9 @@
       "audio_file": "data/02_episode_ch03.mp3",
       "data_file": "data/02_episode_ch03.json",
       "duration_ms": 140868,
-      "illustration": "data/images/story2.jpg"
+      "illustration": "data/images/story2.jpg",
+      "audio_js_file": "data/audio_js/02_episode_ch03.js",
+      "audio_version": "6223580056"
     },
     {
       "id": "02_episode_ch04",
@@ -80,7 +98,9 @@
       "audio_file": "data/02_episode_ch04.mp3",
       "data_file": "data/02_episode_ch04.json",
       "duration_ms": 173856,
-      "illustration": "data/images/story2.jpg"
+      "illustration": "data/images/story2.jpg",
+      "audio_js_file": "data/audio_js/02_episode_ch04.js",
+      "audio_version": "c6cea51012"
     },
     {
       "id": "03_episode_ch01",
@@ -88,7 +108,9 @@
       "audio_file": "data/03_episode_ch01.mp3",
       "data_file": "data/03_episode_ch01.json",
       "duration_ms": 194880,
-      "illustration": "data/images/story3.jpg"
+      "illustration": "data/images/story3.jpg",
+      "audio_js_file": "data/audio_js/03_episode_ch01.js",
+      "audio_version": "4ba544e69b"
     },
     {
       "id": "03_episode_ch02",
@@ -96,7 +118,9 @@
       "audio_file": "data/03_episode_ch02.mp3",
       "data_file": "data/03_episode_ch02.json",
       "duration_ms": 158904,
-      "illustration": "data/images/story3.jpg"
+      "illustration": "data/images/story3.jpg",
+      "audio_js_file": "data/audio_js/03_episode_ch02.js",
+      "audio_version": "b0c4c1d21d"
     },
     {
       "id": "03_episode_ch03",
@@ -104,7 +128,9 @@
       "audio_file": "data/03_episode_ch03.mp3",
       "data_file": "data/03_episode_ch03.json",
       "duration_ms": 217020,
-      "illustration": "data/images/story3.jpg"
+      "illustration": "data/images/story3.jpg",
+      "audio_js_file": "data/audio_js/03_episode_ch03.js",
+      "audio_version": "ba60083925"
     },
     {
       "id": "03_episode_ch04",
@@ -112,7 +138,9 @@
       "audio_file": "data/03_episode_ch04.mp3",
       "data_file": "data/03_episode_ch04.json",
       "duration_ms": 209172,
-      "illustration": "data/images/story3.jpg"
+      "illustration": "data/images/story3.jpg",
+      "audio_js_file": "data/audio_js/03_episode_ch04.js",
+      "audio_version": "2f8959732c"
     },
     {
       "id": "04_episode_ch01",
@@ -120,7 +148,9 @@
       "audio_file": "data/04_episode_ch01.mp3",
       "data_file": "data/04_episode_ch01.json",
       "duration_ms": 225600,
-      "illustration": "data/images/story4.jpg"
+      "illustration": "data/images/story4.jpg",
+      "audio_js_file": "data/audio_js/04_episode_ch01.js",
+      "audio_version": "b52024bc58"
     },
     {
       "id": "04_episode_ch02",
@@ -128,7 +158,9 @@
       "audio_file": "data/04_episode_ch02.mp3",
       "data_file": "data/04_episode_ch02.json",
       "duration_ms": 199956,
-      "illustration": "data/images/story4.jpg"
+      "illustration": "data/images/story4.jpg",
+      "audio_js_file": "data/audio_js/04_episode_ch02.js",
+      "audio_version": "cb10ba520d"
     },
     {
       "id": "04_episode_ch03",
@@ -136,7 +168,9 @@
       "audio_file": "data/04_episode_ch03.mp3",
       "data_file": "data/04_episode_ch03.json",
       "duration_ms": 238272,
-      "illustration": "data/images/story4.jpg"
+      "illustration": "data/images/story4.jpg",
+      "audio_js_file": "data/audio_js/04_episode_ch03.js",
+      "audio_version": "3cf846bd55"
     },
     {
       "id": "04_episode_ch04",
@@ -144,7 +178,9 @@
       "audio_file": "data/04_episode_ch04.mp3",
       "data_file": "data/04_episode_ch04.json",
       "duration_ms": 171612,
-      "illustration": "data/images/story4.jpg"
+      "illustration": "data/images/story4.jpg",
+      "audio_js_file": "data/audio_js/04_episode_ch04.js",
+      "audio_version": "4900b459b8"
     },
     {
       "id": "09_episode_ch01",
@@ -152,7 +188,9 @@
       "audio_file": "data/09_episode_ch01.mp3",
       "data_file": "data/09_episode_ch01.json",
       "duration_ms": 219708,
-      "illustration": "data/images/story9.jpg"
+      "illustration": "data/images/story9.jpg",
+      "audio_js_file": "data/audio_js/09_episode_ch01.js",
+      "audio_version": "3cc04d2392"
     },
     {
       "id": "09_episode_ch02",
@@ -160,7 +198,9 @@
       "audio_file": "data/09_episode_ch02.mp3",
       "data_file": "data/09_episode_ch02.json",
       "duration_ms": 299760,
-      "illustration": "data/images/story9.jpg"
+      "illustration": "data/images/story9.jpg",
+      "audio_js_file": "data/audio_js/09_episode_ch02.js",
+      "audio_version": "ae98109edc"
     },
     {
       "id": "09_episode_ch03",
@@ -168,7 +208,9 @@
       "audio_file": "data/09_episode_ch03.mp3",
       "data_file": "data/09_episode_ch03.json",
       "duration_ms": 229308,
-      "illustration": "data/images/story9.jpg"
+      "illustration": "data/images/story9.jpg",
+      "audio_js_file": "data/audio_js/09_episode_ch03.js",
+      "audio_version": "25c4ec0ad2"
     },
     {
       "id": "09_episode_ch04",
@@ -176,7 +218,9 @@
       "audio_file": "data/09_episode_ch04.mp3",
       "data_file": "data/09_episode_ch04.json",
       "duration_ms": 192648,
-      "illustration": "data/images/story9.jpg"
+      "illustration": "data/images/story9.jpg",
+      "audio_js_file": "data/audio_js/09_episode_ch04.js",
+      "audio_version": "a627f0c274"
     },
     {
       "id": "05_episode_ch01",
@@ -184,7 +228,9 @@
       "audio_file": "data/05_episode_ch01.mp3",
       "data_file": "data/05_episode_ch01.json",
       "duration_ms": 163176,
-      "illustration": "data/images/story5.jpg"
+      "illustration": "data/images/story5.jpg",
+      "audio_js_file": "data/audio_js/05_episode_ch01.js",
+      "audio_version": "6773198dff"
     },
     {
       "id": "05_episode_ch02",
@@ -192,7 +238,9 @@
       "audio_file": "data/05_episode_ch02.mp3",
       "data_file": "data/05_episode_ch02.json",
       "duration_ms": 220548,
-      "illustration": "data/images/story5.jpg"
+      "illustration": "data/images/story5.jpg",
+      "audio_js_file": "data/audio_js/05_episode_ch02.js",
+      "audio_version": "1edcbcca70"
     },
     {
       "id": "05_episode_ch03",
@@ -200,7 +248,9 @@
       "audio_file": "data/05_episode_ch03.mp3",
       "data_file": "data/05_episode_ch03.json",
       "duration_ms": 204240,
-      "illustration": "data/images/story5.jpg"
+      "illustration": "data/images/story5.jpg",
+      "audio_js_file": "data/audio_js/05_episode_ch03.js",
+      "audio_version": "ba137c64e9"
     },
     {
       "id": "05_episode_ch04",
@@ -208,7 +258,9 @@
       "audio_file": "data/05_episode_ch04.mp3",
       "data_file": "data/05_episode_ch04.json",
       "duration_ms": 159684,
-      "illustration": "data/images/story5.jpg"
+      "illustration": "data/images/story5.jpg",
+      "audio_js_file": "data/audio_js/05_episode_ch04.js",
+      "audio_version": "59d833f83f"
     },
     {
       "id": "06_episode_ch01",
@@ -216,7 +268,9 @@
       "audio_file": "data/06_episode_ch01.mp3",
       "data_file": "data/06_episode_ch01.json",
       "duration_ms": 164364,
-      "illustration": "data/images/story6.jpg"
+      "illustration": "data/images/story6.jpg",
+      "audio_js_file": "data/audio_js/06_episode_ch01.js",
+      "audio_version": "efea54a2ea"
     },
     {
       "id": "06_episode_ch02",
@@ -224,7 +278,9 @@
       "audio_file": "data/06_episode_ch02.mp3",
       "data_file": "data/06_episode_ch02.json",
       "duration_ms": 174024,
-      "illustration": "data/images/story6.jpg"
+      "illustration": "data/images/story6.jpg",
+      "audio_js_file": "data/audio_js/06_episode_ch02.js",
+      "audio_version": "906a901d8e"
     },
     {
       "id": "06_episode_ch03",
@@ -232,7 +288,9 @@
       "audio_file": "data/06_episode_ch03.mp3",
       "data_file": "data/06_episode_ch03.json",
       "duration_ms": 179760,
-      "illustration": "data/images/story6.jpg"
+      "illustration": "data/images/story6.jpg",
+      "audio_js_file": "data/audio_js/06_episode_ch03.js",
+      "audio_version": "e69839f2ce"
     },
     {
       "id": "06_episode_ch04",
@@ -240,7 +298,9 @@
       "audio_file": "data/06_episode_ch04.mp3",
       "data_file": "data/06_episode_ch04.json",
       "duration_ms": 416616,
-      "illustration": "data/images/story6.jpg"
+      "illustration": "data/images/story6.jpg",
+      "audio_js_file": "data/audio_js/06_episode_ch04.js",
+      "audio_version": "4037158951"
     },
     {
       "id": "07_episode_ch01",
@@ -248,7 +308,9 @@
       "audio_file": "data/07_episode_ch01.mp3",
       "data_file": "data/07_episode_ch01.json",
       "duration_ms": 295608,
-      "illustration": "data/images/story7.jpg"
+      "illustration": "data/images/story7.jpg",
+      "audio_js_file": "data/audio_js/07_episode_ch01.js",
+      "audio_version": "609996197b"
     },
     {
       "id": "07_episode_ch02",
@@ -256,7 +318,9 @@
       "audio_file": "data/07_episode_ch02.mp3",
       "data_file": "data/07_episode_ch02.json",
       "duration_ms": 220704,
-      "illustration": "data/images/story7.jpg"
+      "illustration": "data/images/story7.jpg",
+      "audio_js_file": "data/audio_js/07_episode_ch02.js",
+      "audio_version": "4e82e8ebc0"
     },
     {
       "id": "07_episode_ch03",
@@ -264,7 +328,9 @@
       "audio_file": "data/07_episode_ch03.mp3",
       "data_file": "data/07_episode_ch03.json",
       "duration_ms": 347760,
-      "illustration": "data/images/story7.jpg"
+      "illustration": "data/images/story7.jpg",
+      "audio_js_file": "data/audio_js/07_episode_ch03.js",
+      "audio_version": "f2a1c632e0"
     },
     {
       "id": "07_episode_ch04",
@@ -272,7 +338,9 @@
       "audio_file": "data/07_episode_ch04.mp3",
       "data_file": "data/07_episode_ch04.json",
       "duration_ms": 163764,
-      "illustration": "data/images/story7.jpg"
+      "illustration": "data/images/story7.jpg",
+      "audio_js_file": "data/audio_js/07_episode_ch04.js",
+      "audio_version": "c294aa6997"
     },
     {
       "id": "08_episode_ch01",
@@ -280,7 +348,9 @@
       "audio_file": "data/08_episode_ch01.mp3",
       "data_file": "data/08_episode_ch01.json",
       "duration_ms": 215412,
-      "illustration": "data/images/story8.jpg"
+      "illustration": "data/images/story8.jpg",
+      "audio_js_file": "data/audio_js/08_episode_ch01.js",
+      "audio_version": "213266f35a"
     },
     {
       "id": "08_episode_ch02",
@@ -288,7 +358,9 @@
       "audio_file": "data/08_episode_ch02.mp3",
       "data_file": "data/08_episode_ch02.json",
       "duration_ms": 192432,
-      "illustration": "data/images/story8.jpg"
+      "illustration": "data/images/story8.jpg",
+      "audio_js_file": "data/audio_js/08_episode_ch02.js",
+      "audio_version": "4bf3444dd5"
     },
     {
       "id": "08_episode_ch03",
@@ -296,7 +368,9 @@
       "audio_file": "data/08_episode_ch03.mp3",
       "data_file": "data/08_episode_ch03.json",
       "duration_ms": 369576,
-      "illustration": "data/images/story8.jpg"
+      "illustration": "data/images/story8.jpg",
+      "audio_js_file": "data/audio_js/08_episode_ch03.js",
+      "audio_version": "d69523078c"
     },
     {
       "id": "08_episode_ch04",
@@ -304,7 +378,9 @@
       "audio_file": "data/08_episode_ch04.mp3",
       "data_file": "data/08_episode_ch04.json",
       "duration_ms": 293160,
-      "illustration": "data/images/story8.jpg"
+      "illustration": "data/images/story8.jpg",
+      "audio_js_file": "data/audio_js/08_episode_ch04.js",
+      "audio_version": "d1a8c44815"
     },
     {
       "id": "99_epilogue_intro",
@@ -312,7 +388,9 @@
       "audio_file": "data/99_epilogue_intro.mp3",
       "data_file": "data/99_epilogue_intro.json",
       "duration_ms": 499572,
-      "illustration": "data/images/epilogue.jpg"
+      "illustration": "data/images/epilogue.jpg",
+      "audio_js_file": "data/audio_js/99_epilogue_intro.js",
+      "audio_version": "19228786d5"
     }
   ],
   "reader_config": {

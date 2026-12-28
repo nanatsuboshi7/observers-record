@@ -2,7 +2,9 @@ import os
 import re
 import json
 import shutil
-from typing import List, Dict, Any, Optional
+import base64
+import hashlib
+from typing import List, Dict, Any, Optional, Tuple
 from .audio_utils import concatenate_mp3_files, get_audio_duration_ms
 from .core import get_ordered_episode_stems
 
@@ -11,9 +13,39 @@ SRC_DIR = os.path.join(BASE_DIR, "src")
 SRC_IMAGES_DIR = os.path.join(SRC_DIR, "images")
 DIST_DIR = os.path.join(BASE_DIR, "dist", "audiobook")
 DIST_DATA_DIR = os.path.join(DIST_DIR, "data")
+DIST_AUDIO_JS_DIR = os.path.join(DIST_DATA_DIR, "audio_js")
 DIST_IMAGES_DIR = os.path.join(DIST_DATA_DIR, "images")
 READER_TEMPLATE_DIR = os.path.join(os.path.dirname(__file__), "reader")
 READER_CONFIG_PATH = os.path.join(os.path.dirname(__file__), "data", "reader_config.json")
+
+
+def write_audio_js_bundle(chapter_id: str, mp3_path: str) -> Tuple[str, str]:
+    """
+    file:// 直接起動時に Web Audio API でバイナリ音声を一括デコードできるよう、
+    章単位のオンデマンド読み込み用 JS ラッパー (data/audio_js/<chapter_id>.js) を出力し、
+    (相対パス, コンテンツハッシュ短縮版) を返す。
+    """
+    if not os.path.exists(mp3_path) or os.path.getsize(mp3_path) == 0:
+        return "", ""
+
+    os.makedirs(DIST_AUDIO_JS_DIR, exist_ok=True)
+    with open(mp3_path, "rb") as f:
+        mp3_bytes = f.read()
+
+    audio_version = hashlib.sha1(mp3_bytes).hexdigest()[:10]
+    b64_str = base64.b64encode(mp3_bytes).decode("ascii")
+    out_js_name = f"{chapter_id}.js"
+    out_js_path = os.path.join(DIST_AUDIO_JS_DIR, out_js_name)
+    rel_js_path = f"data/audio_js/{out_js_name}"
+
+    js_content = (
+        "(window.__AUDIOBOOK_AUDIO_B64__=window.__AUDIOBOOK_AUDIO_B64__||{})"
+        f"[{json.dumps(chapter_id)}]=\"{b64_str}\";\n"
+    )
+    with open(out_js_path, "w", encoding="ascii") as jf:
+        jf.write(js_content)
+
+    return rel_js_path, audio_version
 
 
 def sync_reader_assets() -> int:
@@ -127,6 +159,7 @@ def export_chapter(
             input_files.append("")
 
     audio_timestamps = concatenate_mp3_files(input_files, out_mp3_path, silence_between_ms=silence_ms)
+    rel_audio_js_path, audio_version = write_audio_js_bundle(chapter_id, out_mp3_path)
 
     sections = []
     for b, (start_ms, end_ms) in zip(blocks, audio_timestamps):
@@ -146,6 +179,8 @@ def export_chapter(
         "title": title,
         "illustration": rel_illustration,
         "audio_file": rel_mp3_path,
+        "audio_js_file": rel_audio_js_path,
+        "audio_version": audio_version,
         "duration_ms": total_duration_ms,
         "sections": sections
     }
@@ -154,7 +189,15 @@ def export_chapter(
         json.dump(manifest, f, ensure_ascii=False, indent=2)
 
     # book.json (全体目次) および data/book_bundle.js (ローカル直接起動用) の更新
-    update_book_manifest(chapter_id, title, rel_mp3_path, total_duration_ms, rel_illustration)
+    update_book_manifest(
+        chapter_id,
+        title,
+        rel_mp3_path,
+        total_duration_ms,
+        rel_illustration,
+        audio_js_file=rel_audio_js_path,
+        audio_version=audio_version,
+    )
 
     return manifest
 
@@ -163,7 +206,9 @@ def update_book_manifest(
     title: str,
     audio_file: str,
     duration_ms: int,
-    illustration: Optional[str] = None
+    illustration: Optional[str] = None,
+    audio_js_file: Optional[str] = None,
+    audio_version: Optional[str] = None,
 ) -> None:
     os.makedirs(DIST_DIR, exist_ok=True)
     book_json_path = os.path.join(DIST_DIR, "book.json")
@@ -187,6 +232,10 @@ def update_book_manifest(
         if ch.get("id") == chapter_id:
             ch["title"] = title
             ch["audio_file"] = audio_file
+            if audio_js_file:
+                ch["audio_js_file"] = audio_js_file
+            if audio_version:
+                ch["audio_version"] = audio_version
             ch["data_file"] = f"data/{chapter_id}.json"
             ch["duration_ms"] = duration_ms
             if illustration:
@@ -195,14 +244,19 @@ def update_book_manifest(
             break
 
     if not found:
-        chapters.append({
+        new_entry: Dict[str, Any] = {
             "id": chapter_id,
             "title": title,
             "audio_file": audio_file,
             "data_file": f"data/{chapter_id}.json",
             "duration_ms": duration_ms,
             "illustration": illustration
-        })
+        }
+        if audio_js_file:
+            new_entry["audio_js_file"] = audio_js_file
+        if audio_version:
+            new_entry["audio_version"] = audio_version
+        chapters.append(new_entry)
 
     stem_rank = {
         stem: idx for idx, stem in enumerate(get_ordered_episode_stems(SRC_DIR))

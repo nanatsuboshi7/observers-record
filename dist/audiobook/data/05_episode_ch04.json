@@ -3,6 +3,8 @@
   "title": "言葉にならない想い - 第4章 想いのかたち",
   "illustration": "data/images/story5.jpg",
   "audio_file": "data/05_episode_ch04.mp3",
+  "audio_js_file": "data/audio_js/05_episode_ch04.js",
+  "audio_version": "59d833f83f",
   "duration_ms": 159684,
   "sections": [
     {

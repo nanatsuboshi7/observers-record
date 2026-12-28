@@ -3,6 +3,8 @@
   "title": "自分の気持ち - 第1章 整いすぎた鏡",
   "illustration": "data/images/story2.jpg",
   "audio_file": "data/02_episode_ch01.mp3",
+  "audio_js_file": "data/audio_js/02_episode_ch01.js",
+  "audio_version": "e3da336488",
   "duration_ms": 272724,
   "sections": [
     {

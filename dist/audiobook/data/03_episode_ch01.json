@@ -3,6 +3,8 @@
   "title": "遠回りのナビゲーション - 第1章 完璧すぎる旅行",
   "illustration": "data/images/story3.jpg",
   "audio_file": "data/03_episode_ch01.mp3",
+  "audio_js_file": "data/audio_js/03_episode_ch01.js",
+  "audio_version": "4ba544e69b",
   "duration_ms": 194880,
   "sections": [
     {

@@ -125,18 +125,20 @@ class AudiobookStudioHandler(SimpleHTTPRequestHandler):
             rel_path = path[len("/reader"):].lstrip("/")
             if not rel_path or rel_path == "":
                 rel_path = "index.html"
-            file_path = os.path.join(DIST_READER_DIR, rel_path)
-            if os.path.exists(file_path):
+            file_path = os.path.abspath(os.path.join(DIST_READER_DIR, rel_path))
+            dist_root = os.path.abspath(DIST_READER_DIR)
+            if os.path.isfile(file_path) and (file_path == dist_root or file_path.startswith(dist_root + os.sep)):
                 mime_type, _ = mimetypes.guess_type(file_path)
-                with open(file_path, "rb") as f:
-                    data = f.read()
-                if data.startswith(b"RIFF"):
-                    mime_type = "audio/wav"
-                self.send_response(HTTPStatus.OK)
-                self.send_header("Content-Type", mime_type or "text/html; charset=utf-8")
-                self.send_header("Content-Length", str(len(data)))
-                self.end_headers()
-                self.wfile.write(data)
+                cache_ctrl = (
+                    "public, max-age=3600"
+                    if file_path.lower().endswith((".mp3", ".wav", ".m4a", ".png", ".jpg", ".jpeg"))
+                    else "no-store, no-cache, must-revalidate, max-age=0"
+                )
+                self._serve_file_with_range(
+                    file_path,
+                    default_mime=mime_type or "text/html; charset=utf-8",
+                    cache_control=cache_ctrl,
+                )
                 return
             self.send_error(HTTPStatus.NOT_FOUND, "Reader file not found")
         else:
@@ -500,28 +502,77 @@ class AudiobookStudioHandler(SimpleHTTPRequestHandler):
         except Exception as e:
             self.send_json({"error": f"エクスポート失敗: {str(e)}"}, status=500)
 
-    def handle_serve_audio(self, filename: str):
-        filepath = os.path.join(CACHE_DIR, filename)
-        if not os.path.exists(filepath):
-            self.send_error(HTTPStatus.NOT_FOUND, "Audio file not found")
+    def _serve_file_with_range(self, filepath: str, default_mime: str, cache_control: str):
+        if not os.path.isfile(filepath):
+            self.send_error(HTTPStatus.NOT_FOUND, "File not found")
             return
 
-        mime_type, _ = mimetypes.guess_type(filepath)
-        if not mime_type:
-            mime_type = "audio/mpeg"
+        file_size = os.path.getsize(filepath)
+        mime_type = default_mime
+        with open(filepath, "rb") as f:
+            magic = f.read(4)
+        if magic == b"RIFF":
+            mime_type = "audio/wav"
+
+        range_header = self.headers.get("Range")
+        if range_header and range_header.startswith("bytes=") and file_size > 0:
+            range_spec = range_header[len("bytes="):].split(",")[0].strip()
+            if "-" in range_spec:
+                start_str, end_str = range_spec.split("-", 1)
+                try:
+                    if start_str == "":
+                        suffix_len = int(end_str)
+                        start = max(0, file_size - suffix_len)
+                        end = file_size - 1
+                    else:
+                        start = int(start_str)
+                        end = int(end_str) if end_str else file_size - 1
+                    if 0 <= start <= end < file_size:
+                        length = end - start + 1
+                        with open(filepath, "rb") as f:
+                            f.seek(start)
+                            chunk = f.read(length)
+                        self.send_response(HTTPStatus.PARTIAL_CONTENT)
+                        self.send_header("Content-Type", mime_type)
+                        self.send_header("Content-Length", str(len(chunk)))
+                        self.send_header("Content-Range", f"bytes {start}-{end}/{file_size}")
+                        self.send_header("Accept-Ranges", "bytes")
+                        self.send_header("Cache-Control", cache_control)
+                        self.end_headers()
+                        self.wfile.write(chunk)
+                        return
+                    else:
+                        self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+                        self.send_header("Content-Range", f"bytes */{file_size}")
+                        self.end_headers()
+                        return
+                except ValueError:
+                    pass
 
         with open(filepath, "rb") as f:
             data = f.read()
-        if data.startswith(b"RIFF"):
-            mime_type = "audio/wav"
 
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", mime_type)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Accept-Ranges", "bytes")
-        self.send_header("Cache-Control", "public, max-age=3600")
+        self.send_header("Cache-Control", cache_control)
         self.end_headers()
         self.wfile.write(data)
+
+    def handle_serve_audio(self, filename: str):
+        filepath = os.path.abspath(os.path.join(CACHE_DIR, filename))
+        cache_root = os.path.abspath(CACHE_DIR)
+        if not os.path.isfile(filepath) or not filepath.startswith(cache_root + os.sep):
+            self.send_error(HTTPStatus.NOT_FOUND, "Audio file not found")
+            return
+
+        mime_type, _ = mimetypes.guess_type(filepath)
+        self._serve_file_with_range(
+            filepath,
+            default_mime=mime_type or "audio/mpeg",
+            cache_control="public, max-age=3600",
+        )
 
 def run(host: str = "127.0.0.1", port: int = 8000):
     synced_reader = sync_reader_assets()

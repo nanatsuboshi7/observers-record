@@ -3,6 +3,8 @@
   "title": "言葉にならない想い - 第1章 息抜きの旅",
   "illustration": "data/images/story5.jpg",
   "audio_file": "data/05_episode_ch01.mp3",
+  "audio_js_file": "data/audio_js/05_episode_ch01.js",
+  "audio_version": "6773198dff",
   "duration_ms": 163176,
   "sections": [
     {

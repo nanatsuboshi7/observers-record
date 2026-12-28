@@ -3,6 +3,8 @@
   "title": "エピローグ 〜 記録の収束（透明な川柳）",
   "illustration": "data/images/epilogue.jpg",
   "audio_file": "data/99_epilogue_intro.mp3",
+  "audio_js_file": "data/audio_js/99_epilogue_intro.js",
+  "audio_version": "19228786d5",
   "duration_ms": 499572,
   "sections": [
     {

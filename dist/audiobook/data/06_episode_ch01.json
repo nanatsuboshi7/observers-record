@@ -3,6 +3,8 @@
   "title": "何を学んだのか - 第1章 AIがあればできる",
   "illustration": "data/images/story6.jpg",
   "audio_file": "data/06_episode_ch01.mp3",
+  "audio_js_file": "data/audio_js/06_episode_ch01.js",
+  "audio_version": "efea54a2ea",
   "duration_ms": 164364,
   "sections": [
     {

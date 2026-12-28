@@ -225,10 +225,10 @@ def _resample_wav_16bit_fallback(file_path: str, target_rate: int = 24000) -> by
     return out.tobytes()
 
 
-def _extract_pcm_24k_mono(file_path: str) -> bytes:
+def _extract_pcm_mono(file_path: str, target_rate: int = 24000) -> bytes:
     """
-    任意の音声ファイル（MP3 または WAV）から 24kHz / 16bit / Mono の PCM バイト列を取り出す。
-    macOS 標準の /usr/bin/afconvert を優先利用し、ナレーション(Edge-TTS MP3)とセリフ(AivisSpeech/VOICEVOX/COEIROINK WAV)の混在結合に対応する。
+    任意の音声ファイル（MP3 または WAV）から target_rate Hz / 16bit / Mono の PCM バイト列を取り出す。
+    macOS 標準の /usr/bin/afconvert を優先利用する。
     """
     import wave
     import shutil
@@ -236,16 +236,16 @@ def _extract_pcm_24k_mono(file_path: str) -> bytes:
 
     is_wav = _is_wav_file(file_path)
 
-    # すでに 24kHz / 16bit / Mono の WAV ならそのまま読み出す
+    # すでに target_rate / 16bit / Mono の WAV ならそのまま読み出す
     if is_wav:
         try:
             with wave.open(file_path, "rb") as wf:
-                if wf.getnchannels() == 1 and wf.getsampwidth() == 2 and wf.getframerate() == 24000:
+                if wf.getnchannels() == 1 and wf.getsampwidth() == 2 and wf.getframerate() == target_rate:
                     return wf.readframes(wf.getnframes())
         except Exception:
             pass
 
-    # macOS afconvert で 24kHz 16bit Mono WAVE に変換
+    # macOS afconvert で target_rate 16bit Mono WAVE に変換
     # ※キャッシュ拡張子が .mp3 のまま中身が RIFF WAV (44.1kHz 等) の場合、
     #   afconvert が拡張子から MP3 と誤認して失敗するため一時 .wav 経由で渡す
     if os.path.exists("/usr/bin/afconvert"):
@@ -261,7 +261,7 @@ def _extract_pcm_24k_mono(file_path: str) -> bytes:
                 src_for_afconvert = tmp_in_wav
 
             subprocess.run(
-                ["/usr/bin/afconvert", "-f", "WAVE", "-d", "LEI16@24000", "-c", "1", src_for_afconvert, tmp_wav],
+                ["/usr/bin/afconvert", "-f", "WAVE", "-d", f"LEI16@{target_rate}", "-c", "1", src_for_afconvert, tmp_wav],
                 check=True,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL
@@ -280,11 +280,115 @@ def _extract_pcm_24k_mono(file_path: str) -> bytes:
 
     if is_wav:
         try:
-            return _resample_wav_16bit_fallback(file_path, target_rate=24000)
+            return _resample_wav_16bit_fallback(file_path, target_rate=target_rate)
         except Exception:
             pass
 
     return b""
+
+
+def _extract_pcm_24k_mono(file_path: str) -> bytes:
+    """後方互換ラッパー: 24kHz / 16bit / Mono の PCM バイト列を取り出す。"""
+    return _extract_pcm_mono(file_path, target_rate=24000)
+
+
+def _find_lame_bin() -> str:
+    """lame エンコーダのパスを返す（見つからない場合は空文字）。"""
+    import shutil
+    found = shutil.which("lame")
+    if found:
+        return found
+    for candidate in ("/opt/homebrew/bin/lame", "/usr/local/bin/lame"):
+        if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+            return candidate
+    return ""
+
+
+def _concat_mp3_via_pcm_and_lame(
+    input_files: List[str],
+    output_path: str,
+    silence_between_ms: int,
+    lame_bin: str,
+    target_rate: int = 44100,
+    bitrate_kbps: int = 48,
+) -> Tuple[bool, List[Tuple[int, int]]]:
+    """
+    全段落を 44.1kHz/16bit/Mono PCM にデコードし、正規の無音PCMを挟んでから
+    LAME で単一の標準 CBR MP3 (MPEG-1 Layer III) としてエンコードする。
+    """
+    import wave
+    import tempfile
+
+    timestamps: List[Tuple[int, int]] = []
+    current_ms = 0
+    silence_samples = int(round((silence_between_ms / 1000.0) * target_rate))
+    silence_pcm = b"\x00\x00" * silence_samples
+
+    fd_wav, tmp_wav = tempfile.mkstemp(suffix=".wav")
+    os.close(fd_wav)
+    tmp_mp3 = f"{output_path}.tmp"
+
+    try:
+        with wave.open(tmp_wav, "wb") as out_wf:
+            out_wf.setnchannels(1)
+            out_wf.setsampwidth(2)
+            out_wf.setframerate(target_rate)
+
+            for i, in_file in enumerate(input_files):
+                if not in_file or not os.path.exists(in_file) or os.path.getsize(in_file) == 0:
+                    timestamps.append((current_ms, current_ms))
+                    continue
+
+                pcm = _extract_pcm_mono(in_file, target_rate=target_rate)
+                if not pcm:
+                    return False, []
+
+                num_samples = len(pcm) // 2
+                duration = int(round((num_samples / float(target_rate)) * 1000))
+                start_ms = current_ms
+                end_ms = current_ms + duration
+                timestamps.append((start_ms, end_ms))
+
+                out_wf.writeframes(pcm)
+                current_ms = end_ms
+
+                if i < len(input_files) - 1 and silence_between_ms > 0:
+                    out_wf.writeframes(silence_pcm)
+                    current_ms += silence_between_ms
+
+        resample_khz = f"{target_rate / 1000.0:g}"
+        subprocess.run(
+            [
+                lame_bin,
+                "--cbr",
+                "-b", str(bitrate_kbps),
+                "--resample", resample_khz,
+                "-m", "m",
+                "--silent",
+                tmp_wav,
+                tmp_mp3,
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        if not os.path.exists(tmp_mp3) or os.path.getsize(tmp_mp3) == 0:
+            return False, []
+        os.replace(tmp_mp3, output_path)
+        return True, timestamps
+    except Exception:
+        if os.path.exists(tmp_mp3):
+            try:
+                os.remove(tmp_mp3)
+            except OSError:
+                pass
+        return False, []
+    finally:
+        if os.path.exists(tmp_wav):
+            try:
+                os.remove(tmp_wav)
+            except OSError:
+                pass
 
 def concatenate_mp3_files(input_files: List[str], output_path: str, silence_between_ms: int = 300) -> List[Tuple[int, int]]:
     """
@@ -333,6 +437,19 @@ def concatenate_mp3_files(input_files: List[str], output_path: str, silence_betw
                     current_ms += silence_between_ms
 
         return timestamps
+
+    lame_bin = _find_lame_bin()
+    if lame_bin and os.path.exists("/usr/bin/afconvert") and valid_files:
+        ok, norm_timestamps = _concat_mp3_via_pcm_and_lame(
+            input_files,
+            output_path,
+            silence_between_ms,
+            lame_bin=lame_bin,
+            target_rate=44100,
+            bitrate_kbps=48,
+        )
+        if ok:
+            return norm_timestamps
 
     timestamps = []
     current_ms = 0

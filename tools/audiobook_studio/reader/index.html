@@ -259,14 +259,19 @@
 
       <!-- 操作ボタン群 -->
       <div class="flex items-center justify-between gap-1.5">
-        <!-- 再生速度コントロール（アップ・ダウン式） -->
-        <div class="flex items-center bg-black/10 dark:bg-white/10 rounded-lg border border-black/10 dark:border-white/10 p-0.5 text-xs font-mono shrink-0">
-          <button id="speedDownBtn" class="touch-hit-target w-7 h-7 sm:w-6 sm:h-6 flex items-center justify-center font-bold hover:bg-black/10 dark:hover:bg-white/10 rounded transition" title="速度を下げる" aria-label="再生速度を下げる">
-            －
-          </button>
-          <span id="speedDisplay" class="w-10 sm:w-11 text-center font-bold select-none">1.2x</span>
-          <button id="speedUpBtn" class="touch-hit-target w-7 h-7 sm:w-6 sm:h-6 flex items-center justify-center font-bold hover:bg-black/10 dark:hover:bg-white/10 rounded transition" title="速度を上げる" aria-label="再生速度を上げる">
-            ＋
+        <!-- 再生速度コントロール（アップ・ダウン式）＋ 音声リセットボタン -->
+        <div class="flex items-center gap-1 shrink-0">
+          <div class="flex items-center bg-black/10 dark:bg-white/10 rounded-lg border border-black/10 dark:border-white/10 p-0.5 text-xs font-mono">
+            <button id="speedDownBtn" class="touch-hit-target w-7 h-7 sm:w-6 sm:h-6 flex items-center justify-center font-bold hover:bg-black/10 dark:hover:bg-white/10 rounded transition" title="速度を下げる" aria-label="再生速度を下げる">
+              －
+            </button>
+            <span id="speedDisplay" class="w-10 sm:w-11 text-center font-bold select-none">1.2x</span>
+            <button id="speedUpBtn" class="touch-hit-target w-7 h-7 sm:w-6 sm:h-6 flex items-center justify-center font-bold hover:bg-black/10 dark:hover:bg-white/10 rounded transition" title="速度を上げる" aria-label="再生速度を上げる">
+              ＋
+            </button>
+          </div>
+          <button id="audioResetBtn" class="touch-hit-target w-8 h-8 sm:w-7 sm:h-7 rounded-lg border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center text-xs opacity-75 hover:opacity-100 transition" title="音声エンジンを再初期化（音質や速度に違和感がある時にリセット）" aria-label="音声エンジンを再初期化">
+            🔄
           </button>
         </div>
 
@@ -294,13 +299,924 @@
     </div>
   </footer>
 
-  <!-- オーディオ要素 -->
-  <audio id="audioElement" preload="metadata"></audio>
+  <!-- フォールバック用オーディオ要素コンテナ（Web Audio API 非対応環境のみ動的生成） -->
+  <div id="fallbackAudioContainer" class="hidden" aria-hidden="true"></div>
+
+  <!-- 音声診断・リセット通知トースト -->
+  <div id="audioDiagToast" role="status" aria-live="polite"
+    class="hidden fixed bottom-24 right-4 z-50 max-w-xs rounded-lg border border-emerald-500/50 bg-zinc-900/95 px-3 py-2 text-[11px] font-gothic text-emerald-200 shadow-xl backdrop-blur cursor-pointer"
+    title="クリックで閉じる"></div>
 
   <!-- file:// 直接起動用のデータバンドル（スタジオの配布データ出力で自動生成される） -->
   <script src="data/book_bundle.js"></script>
 
   <script>
+    /**
+     * 連続位相 WSOLA (Waveform Similarity Overlap-Add) ストリームタイムストレッチャ
+     * ブラウザ内蔵の <audio>.playbackRate を使わず、モノラル朗読PCM波形を確定的にピッチ維持倍速化し、
+     * AudioContext (playbackRate = 1.0 固定) へサンプル精度の連続チャンクとして供給する。
+     */
+    class WsolaStreamStretcher {
+      constructor(pcm, sampleRate, rate, startSec = 0) {
+        this.pcm = pcm;
+        this.sampleRate = sampleRate;
+        this.rate = rate;
+        this.halfWin = Math.max(64, Math.round(sampleRate * 0.008) * 2);
+        this.winSize = this.halfWin * 2;
+        this.searchRange = Math.round(sampleRate * 0.012);
+        this.hann = new Float32Array(this.winSize);
+        for (let i = 0; i < this.winSize; i++) {
+          this.hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / this.winSize));
+        }
+
+        this.startSample = Math.max(0, Math.min(pcm.length, Math.round(startSec * sampleRate)));
+        this.remSamples = Math.max(0, pcm.length - this.startSample);
+        this.totalOutSamples = this.remSamples >= 64 ? Math.max(1, Math.round(this.remSamples / rate)) : 0;
+        this.outGenerated = 0;
+        this.hopIndex = 0;
+        this.carry = new Float32Array(this.halfWin);
+        this.prevGrainPos = this.startSample;
+        this.initialized = false;
+        this.finished = this.totalOutSamples === 0;
+        this._cumEnergyBuf = new Float64Array(this.searchRange * 2 + this.halfWin + 8);
+      }
+
+      nextChunk(durationSec = 8.0) {
+        if (this.finished) return null;
+        const remOut = this.totalOutSamples - this.outGenerated;
+        if (remOut <= 0) {
+          this.finished = true;
+          return null;
+        }
+
+        if (Math.abs(this.rate - 1.0) < 0.005) {
+          const want = Math.min(remOut, Math.max(this.halfWin, Math.round(durationSec * this.sampleRate)));
+          const inStart = this.startSample + this.outGenerated;
+          const inEnd = Math.min(this.pcm.length, inStart + want);
+          const slice = this.pcm.slice(inStart, inEnd);
+          if (this.outGenerated === 0 && this.startSample > 0) {
+            this._applyMicroFadeIn(slice);
+          }
+          const mediaStartSec = inStart / this.sampleRate;
+          this.outGenerated += slice.length;
+          const mediaEndSec = Math.min(this.pcm.length / this.sampleRate, (this.startSample + this.outGenerated) / this.sampleRate);
+          if (this.outGenerated >= this.totalOutSamples || slice.length === 0) {
+            this.finished = true;
+          }
+          return { samples: slice, mediaStartSec, mediaEndSec };
+        }
+
+        const H = this.halfWin;
+        const hopsWanted = Math.max(1, Math.round((durationSec * this.sampleRate) / H));
+        const maxHops = Math.max(1, Math.ceil(remOut / H));
+        const numHops = Math.min(hopsWanted, maxHops);
+        const chunkLen = Math.min(remOut, numHops * H);
+        const out = new Float32Array(chunkLen);
+
+        const mediaStartSec = Math.min(
+          this.pcm.length / this.sampleRate,
+          (this.startSample + this.outGenerated * this.rate) / this.sampleRate
+        );
+
+        if (!this.initialized) {
+          this.initialized = true;
+          const p0 = this.startSample;
+          const copy0 = Math.min(H, chunkLen, this.pcm.length - p0);
+          for (let i = 0; i < copy0; i++) {
+            out[i] = this.pcm[p0 + i];
+          }
+          if (p0 > 0) {
+            this._applyMicroFadeIn(out, copy0);
+          }
+          for (let i = 0; i < H; i++) {
+            const idx = p0 + H + i;
+            this.carry[i] = idx < this.pcm.length ? this.pcm[idx] * this.hann[H + i] : 0;
+          }
+          this.prevGrainPos = p0;
+          this.hopIndex = 1;
+          this._renderHops(out, 1, numHops, chunkLen);
+        } else {
+          this._renderHops(out, 0, numHops, chunkLen);
+        }
+
+        this.outGenerated += chunkLen;
+        const mediaEndSec = Math.min(
+          this.pcm.length / this.sampleRate,
+          (this.startSample + this.outGenerated * this.rate) / this.sampleRate
+        );
+        if (this.outGenerated >= this.totalOutSamples) {
+          this.finished = true;
+        }
+        return { samples: out, mediaStartSec, mediaEndSec };
+      }
+
+      _applyMicroFadeIn(buf, maxLen = buf.length) {
+        const fadeLen = Math.min(maxLen, Math.round(this.sampleRate * 0.004));
+        for (let i = 0; i < fadeLen; i++) {
+          buf[i] *= i / fadeLen;
+        }
+      }
+
+      _renderHops(out, firstSlot, numHops, chunkLen) {
+        const H = this.halfWin;
+        const W = this.winSize;
+        const pcm = this.pcm;
+        const pcmLen = pcm.length;
+        const hann = this.hann;
+        const srch = this.searchRange;
+
+        for (let slot = firstSlot; slot < numHops; slot++) {
+          const outBase = slot * H;
+          if (outBase >= chunkLen) break;
+          const avail = Math.min(H, chunkLen - outBase);
+
+          for (let i = 0; i < avail; i++) {
+            out[outBase + i] = this.carry[i];
+          }
+
+          const targetIn = this.startSample + Math.round(this.hopIndex * H * this.rate);
+          const naturalIn = this.prevGrainPos + H;
+          let bestPos = Math.min(Math.max(0, targetIn), Math.max(0, pcmLen - W));
+
+          if (targetIn + W < pcmLen && naturalIn + H < pcmLen) {
+            const minS = Math.max(0, targetIn - srch);
+            const maxS = Math.min(pcmLen - W - 1, targetIn + srch);
+            if (maxS > minS) {
+              let energyA = 0;
+              for (let k = 0; k < H; k += 2) {
+                const v = pcm[naturalIn + k];
+                energyA += v * v;
+              }
+              if (energyA > 1e-6) {
+                const spanLen = (maxS - minS) + H;
+                const prefix = spanLen + 2 <= this._cumEnergyBuf.length
+                  ? this._cumEnergyBuf
+                  : (this._cumEnergyBuf = new Float64Array(spanLen + 16));
+                prefix[0] = 0;
+                prefix[1] = 0;
+                for (let i = 0; i < spanLen; i++) {
+                  const v = pcm[minS + i];
+                  prefix[i + 2] = prefix[i] + v * v;
+                }
+
+                let bestScore = -2;
+                const coarseStep = 4;
+                const biasDenom = srch + H + 1;
+
+                for (let cand = minS; cand <= maxS; cand += coarseStep) {
+                  const d = cand - minS;
+                  const energyB = prefix[d + H] - prefix[d];
+                  if (energyB < 1e-9) continue;
+                  let dot = 0;
+                  for (let k = 0; k < H; k += 2) {
+                    dot += pcm[naturalIn + k] * pcm[cand + k];
+                  }
+                  const ncc = dot / Math.sqrt(energyA * energyB + 1e-12);
+                  const score = ncc + 0.015 * (1 - Math.abs(cand - naturalIn) / biasDenom);
+                  if (score > bestScore) {
+                    bestScore = score;
+                    bestPos = cand;
+                  }
+                }
+
+                const rMin = Math.max(minS, bestPos - coarseStep);
+                const rMax = Math.min(maxS, bestPos + coarseStep);
+                for (let cand = rMin; cand <= rMax; cand++) {
+                  if (cand === bestPos) continue;
+                  const d = cand - minS;
+                  const energyB = prefix[d + H] - prefix[d];
+                  if (energyB < 1e-9) continue;
+                  let dot = 0;
+                  for (let k = 0; k < H; k += 2) {
+                    dot += pcm[naturalIn + k] * pcm[cand + k];
+                  }
+                  const ncc = dot / Math.sqrt(energyA * energyB + 1e-12);
+                  const score = ncc + 0.015 * (1 - Math.abs(cand - naturalIn) / biasDenom);
+                  if (score > bestScore) {
+                    bestScore = score;
+                    bestPos = cand;
+                  }
+                }
+              }
+            }
+          }
+
+          for (let i = 0; i < avail; i++) {
+            const idx = bestPos + i;
+            if (idx >= 0 && idx < pcmLen) {
+              const mixed = out[outBase + i] + pcm[idx] * hann[i];
+              out[outBase + i] = mixed > 1 ? 1 : (mixed < -1 ? -1 : mixed);
+            }
+          }
+          for (let i = 0; i < H; i++) {
+            const idx = bestPos + H + i;
+            this.carry[i] = (idx >= 0 && idx < pcmLen) ? pcm[idx] * hann[H + i] : 0;
+          }
+
+          this.prevGrainPos = bestPos;
+          this.hopIndex++;
+        }
+      }
+    }
+
+    /**
+     * Web Audio API ベースの高信頼オーディオブック再生エンジン
+     */
+    class AudiobookAudioEngine {
+      constructor(callbacks = {}) {
+        this.cb = callbacks;
+        this.AudioCtxClass = window.AudioContext || window.webkitAudioContext || null;
+        this.rawBufferCache = new Map();
+        this.inFlightRawLoads = new Map();
+        this.decodedCache = null;
+
+        this.currentChapter = null;
+        this.chapterSeq = 0;
+        this.playSessionId = 0;
+        this.playbackRate = 1.2;
+        this.currentMediaSec = 0;
+        this.durationSec = 0;
+        this.wantPlaying = false;
+        this.isPlaying = false;
+
+        this.audioCtx = null;
+        this.stretcher = null;
+        this.activeChunks = [];
+        this.nextScheduleCtxTime = 0;
+
+        this.usingFallbackHtmlAudio = false;
+        this.fallbackAudioEl = null;
+        this.fallbackBlobUrl = null;
+
+        this.uiTickTimer = null;
+        this.preloadTimer = null;
+        this.clockMonitor = {
+          wallMs: 0,
+          ctxSec: 0,
+          strikes: 0,
+          lastRecoverAt: 0
+        };
+
+        this._setupDeviceChangeWatch();
+      }
+
+      get paused() {
+        return !this.wantPlaying && !this.isPlaying;
+      }
+
+      get duration() {
+        if (this.usingFallbackHtmlAudio && this.fallbackAudioEl && Number.isFinite(this.fallbackAudioEl.duration)) {
+          return this.fallbackAudioEl.duration;
+        }
+        return this.durationSec;
+      }
+
+      get currentTime() {
+        if (this.usingFallbackHtmlAudio && this.fallbackAudioEl) {
+          return this.fallbackAudioEl.currentTime || 0;
+        }
+        if (this.isPlaying && this.audioCtx && this.activeChunks.length > 0) {
+          const ctxNow = this.audioCtx.currentTime;
+          for (let i = 0; i < this.activeChunks.length; i++) {
+            const c = this.activeChunks[i];
+            if (ctxNow < c.ctxEnd || i === this.activeChunks.length - 1) {
+              const spanCtx = Math.max(0.0001, c.ctxEnd - c.ctxStart);
+              const progress = Math.max(0, Math.min(1, (ctxNow - c.ctxStart) / spanCtx));
+              this.currentMediaSec = c.mediaStart + progress * (c.mediaEnd - c.mediaStart);
+              break;
+            }
+          }
+        }
+        return this.currentMediaSec;
+      }
+
+      _setupDeviceChangeWatch() {
+        if (navigator.mediaDevices && typeof navigator.mediaDevices.addEventListener === "function") {
+          navigator.mediaDevices.addEventListener("devicechange", () => {
+            if (this.wantPlaying && !this.usingFallbackHtmlAudio) {
+              this.hardReset({ autoResume: true, reason: "オーディオ出力デバイスの切替を検出" });
+            }
+          });
+        }
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible" && this.wantPlaying) {
+            this._resetClockMonitor();
+            if (this.audioCtx && (this.audioCtx.state === "suspended" || this.audioCtx.state === "interrupted")) {
+              this.audioCtx.resume().catch(() => {
+                this.hardReset({ autoResume: true, reason: "バックグラウンド復帰時の音声再同期" });
+              });
+            }
+            this.cb.onTimeUpdate?.(this.currentTime, this.duration);
+          }
+        });
+      }
+
+      unload() {
+        this.chapterSeq++;
+        this.wantPlaying = false;
+        this._teardownActivePlayback();
+        this._teardownFallbackAudio();
+        this.currentChapter = null;
+        this.currentMediaSec = 0;
+        this.durationSec = 0;
+        this.cb.onPlayStateChange?.(false);
+      }
+
+      async selectChapter(ch, { seekSec = 0, autoPlay = false } = {}) {
+        const seq = ++this.chapterSeq;
+        this.wantPlaying = Boolean(autoPlay);
+        this._teardownActivePlayback();
+        this._teardownFallbackAudio();
+        this.usingFallbackHtmlAudio = false;
+
+        this.currentChapter = ch;
+        this.durationSec = ch?.duration_ms ? ch.duration_ms / 1000 : 0;
+        this.currentMediaSec = Math.max(0, seekSec || 0);
+        this.cb.onDurationChange?.(this.durationSec);
+        this.cb.onTimeUpdate?.(this.currentMediaSec, this.durationSec);
+        this.cb.onPlayStateChange?.(false);
+
+        if (!ch) return;
+
+        if (autoPlay) {
+          await this.play();
+        } else {
+          this._loadRawArrayBuffer(ch).catch(() => {});
+        }
+      }
+
+      async play() {
+        if (!this.currentChapter) return;
+        const ch = this.currentChapter;
+        const seq = this.chapterSeq;
+        this.wantPlaying = true;
+        this.cb.onPlayStateChange?.(true);
+
+        if (this.durationSec > 0 && this.currentMediaSec >= this.durationSec - 0.05) {
+          this.currentMediaSec = 0;
+        }
+
+        if (!this.AudioCtxClass) {
+          await this._playViaFallbackHtmlAudio(ch, seq, this.currentMediaSec);
+          return;
+        }
+
+        try {
+          const rawBuf = await this._loadRawArrayBuffer(ch);
+          if (seq !== this.chapterSeq || !this.wantPlaying) return;
+
+          this._closeAudioContext();
+          const ctx = new this.AudioCtxClass({ latencyHint: "playback" });
+          this.audioCtx = ctx;
+
+          if (ctx.state === "suspended") {
+            await ctx.resume();
+          }
+          if (seq !== this.chapterSeq || !this.wantPlaying || this.audioCtx !== ctx) {
+            this._safeCloseCtx(ctx);
+            return;
+          }
+
+          const pcmEntry = await this._ensureDecodedPcm(ch, rawBuf, ctx);
+          if (seq !== this.chapterSeq || !this.wantPlaying || this.audioCtx !== ctx) {
+            this._safeCloseCtx(ctx);
+            return;
+          }
+
+          this.usingFallbackHtmlAudio = false;
+          this.durationSec = pcmEntry.durationSec;
+          this.cb.onDurationChange?.(this.durationSec);
+
+          if (this.currentMediaSec >= this.durationSec - 0.03) {
+            this.currentMediaSec = 0;
+          }
+
+          this._startWebAudioSession(pcmEntry.pcm, ctx, this.currentMediaSec);
+          this._scheduleNextChapterPreload();
+        } catch (err) {
+          console.warn("[AudiobookEngine] Web Audio 再生へのロード失敗。HTMLAudio フォールバックへ切替えます:", err);
+          if (seq === this.chapterSeq && this.wantPlaying) {
+            await this._playViaFallbackHtmlAudio(ch, seq, this.currentMediaSec);
+          }
+        }
+      }
+
+      pause() {
+        const latestPos = this.currentTime;
+        this.wantPlaying = false;
+        this.currentMediaSec = latestPos;
+        if (this.usingFallbackHtmlAudio) {
+          this._teardownFallbackAudio();
+        } else {
+          this._teardownActivePlayback();
+        }
+        this.cb.onPlayStateChange?.(false);
+        this.cb.onTimeUpdate?.(this.currentMediaSec, this.duration);
+      }
+
+      seekTo(targetSec) {
+        const dur = this.duration || 0;
+        const clamped = dur > 0 ? Math.max(0, Math.min(dur - 0.01, targetSec)) : Math.max(0, targetSec);
+        this.currentMediaSec = clamped;
+
+        if (this.usingFallbackHtmlAudio && this.fallbackAudioEl) {
+          try {
+            this.fallbackAudioEl.currentTime = clamped;
+          } catch (e) {}
+          this._resetClockMonitor();
+          this.cb.onTimeUpdate?.(clamped, dur);
+          return;
+        }
+
+        if (this.wantPlaying && this.audioCtx && this.decodedCache && this.decodedCache.chapterId === this.currentChapter?.id) {
+          this._stopScheduledNodes();
+          this._startWebAudioSession(this.decodedCache.pcm, this.audioCtx, clamped);
+        }
+        this.cb.onTimeUpdate?.(clamped, dur);
+      }
+
+      setPlaybackRate(rate) {
+        const norm = Math.round(Math.min(2.5, Math.max(0.5, Number(rate) || 1.2)) * 10) / 10;
+        const prevRate = this.playbackRate;
+        this.playbackRate = norm;
+
+        if (Math.abs(prevRate - norm) < 0.001) return;
+
+        if (this.usingFallbackHtmlAudio && this.fallbackAudioEl) {
+          this._applyFallbackPitchAndRate(this.fallbackAudioEl, norm);
+          this._resetClockMonitor();
+          return;
+        }
+
+        if (this.wantPlaying && this.audioCtx && this.decodedCache && this.decodedCache.chapterId === this.currentChapter?.id) {
+          const pos = this.currentTime;
+          this.currentMediaSec = pos;
+          this._stopScheduledNodes();
+          this._startWebAudioSession(this.decodedCache.pcm, this.audioCtx, pos);
+        }
+      }
+
+      async hardReset({ autoResume = null, forceRedecode = false, reason = "" } = {}) {
+        const shouldResume = autoResume !== null ? Boolean(autoResume) : this.wantPlaying;
+        const pos = this.currentTime;
+        this.currentMediaSec = pos;
+
+        if (forceRedecode) {
+          this.decodedCache = null;
+        }
+
+        this._teardownActivePlayback();
+        this._teardownFallbackAudio();
+
+        if (reason) {
+          this.cb.onDiag?.(`${reason} — 音声パイプラインを再初期化しました`);
+        }
+
+        if (shouldResume && this.currentChapter) {
+          await this.play();
+          const sr = this.audioCtx?.sampleRate;
+          if (!reason) {
+            this.cb.onDiag?.(`音声エンジンを再初期化しました${sr ? ` (${(sr / 1000).toFixed(1)}kHz)` : ""}`);
+          }
+        } else if (!reason) {
+          this.cb.onDiag?.("音声エンジンをリセットしました（次回再生時にクリーン起動します）");
+        }
+      }
+
+      preloadChapter(nextCh) {
+        if (!nextCh || this.rawBufferCache.has(nextCh.id)) return;
+        this._loadRawArrayBuffer(nextCh).catch(() => {});
+      }
+
+      _scheduleNextChapterPreload() {
+        clearTimeout(this.preloadTimer);
+        this.preloadTimer = setTimeout(() => {
+          if (this.wantPlaying) {
+            this.cb.onRequestPreloadNext?.();
+          }
+        }, 1500);
+      }
+
+      _startWebAudioSession(pcm, ctx, offsetSec) {
+        const sessionId = ++this.playSessionId;
+        this.stretcher = new WsolaStreamStretcher(pcm, ctx.sampleRate, this.playbackRate, offsetSec);
+        this.activeChunks = [];
+        this.nextScheduleCtxTime = ctx.currentTime + 0.015;
+        this.isPlaying = true;
+        this._resetClockMonitor();
+
+        this._pumpWebAudioChunks(sessionId, true);
+        this._startUiLoop();
+      }
+
+      _pumpWebAudioChunks(sessionId, isInitial = false) {
+        if (sessionId !== this.playSessionId || !this.audioCtx || !this.stretcher) return;
+        const ctx = this.audioCtx;
+
+        while (this.activeChunks.length < 2 && !this.stretcher.finished) {
+          const chunkDur = (isInitial && this.activeChunks.length === 0) ? 3.5 : 10.0;
+          const next = this.stretcher.nextChunk(chunkDur);
+          if (!next || !next.samples || next.samples.length === 0) break;
+
+          const audioBuf = ctx.createBuffer(1, next.samples.length, ctx.sampleRate);
+          audioBuf.copyToChannel(next.samples, 0);
+
+          const node = ctx.createBufferSource();
+          node.buffer = audioBuf;
+          node.playbackRate.value = 1.0;
+          node.connect(ctx.destination);
+
+          const startAt = Math.max(ctx.currentTime + 0.005, this.nextScheduleCtxTime);
+          const endAt = startAt + audioBuf.duration;
+          this.nextScheduleCtxTime = endAt;
+
+          const entry = {
+            node,
+            ctxStart: startAt,
+            ctxEnd: endAt,
+            mediaStart: next.mediaStartSec,
+            mediaEnd: next.mediaEndSec
+          };
+          this.activeChunks.push(entry);
+
+          node.onended = () => {
+            if (sessionId !== this.playSessionId) return;
+            const idx = this.activeChunks.indexOf(entry);
+            if (idx !== -1) {
+              this.activeChunks.splice(idx, 1);
+            }
+            try { node.disconnect(); } catch (e) {}
+
+            if (!this.stretcher?.finished) {
+              this._pumpWebAudioChunks(sessionId, false);
+            } else if (this.activeChunks.length === 0) {
+              this._handleNaturalEnded(sessionId);
+            }
+          };
+
+          node.start(startAt);
+        }
+
+        if (this.stretcher.finished && this.activeChunks.length === 0) {
+          this._handleNaturalEnded(sessionId);
+        }
+      }
+
+      _handleNaturalEnded(sessionId) {
+        if (sessionId !== this.playSessionId) return;
+        this.wantPlaying = false;
+        this.isPlaying = false;
+        this.currentMediaSec = this.durationSec;
+        this._teardownActivePlayback();
+        this.cb.onTimeUpdate?.(this.durationSec, this.durationSec);
+        this.cb.onPlayStateChange?.(false);
+        this.cb.onEnded?.();
+      }
+
+      _startUiLoop() {
+        this._stopUiLoop();
+        this.uiTickTimer = setInterval(() => {
+          if (!this.wantPlaying) return;
+          this.cb.onTimeUpdate?.(this.currentTime, this.duration);
+          this._checkHardwareClockDrift();
+        }, 120);
+      }
+
+      _stopUiLoop() {
+        if (this.uiTickTimer) {
+          clearInterval(this.uiTickTimer);
+          this.uiTickTimer = null;
+        }
+      }
+
+      _resetClockMonitor() {
+        this.clockMonitor = {
+          wallMs: performance.now(),
+          ctxSec: this.usingFallbackHtmlAudio
+            ? (this.fallbackAudioEl?.currentTime || 0)
+            : (this.audioCtx?.currentTime || 0),
+          strikes: 0,
+          lastRecoverAt: this.clockMonitor?.lastRecoverAt || 0
+        };
+      }
+
+      _checkHardwareClockDrift() {
+        const now = performance.now();
+        const wallElapsed = (now - this.clockMonitor.wallMs) / 1000;
+        if (wallElapsed < 1.2) return;
+
+        if (wallElapsed > 6.0) {
+          this._resetClockMonitor();
+          return;
+        }
+
+        if (!this.usingFallbackHtmlAudio && this.audioCtx) {
+          if (this.audioCtx.state === "suspended" || this.audioCtx.state === "interrupted") {
+            this.audioCtx.resume().catch(() => {});
+            this._resetClockMonitor();
+            return;
+          }
+          const curCtxSec = this.audioCtx.currentTime;
+          const ctxElapsed = curCtxSec - this.clockMonitor.ctxSec;
+          this.clockMonitor.wallMs = now;
+          this.clockMonitor.ctxSec = curCtxSec;
+
+          const hwRatio = ctxElapsed / wallElapsed;
+          if (hwRatio < 0.94 || hwRatio > 1.06) {
+            this.clockMonitor.strikes++;
+            if (this.clockMonitor.strikes >= 2 && now - this.clockMonitor.lastRecoverAt > 8000) {
+              this.clockMonitor.lastRecoverAt = now;
+              this.clockMonitor.strikes = 0;
+              this.hardReset({
+                autoResume: true,
+                reason: `出力クロックのズレを自動修復 (${hwRatio.toFixed(2)}x)`
+              });
+            }
+          } else {
+            this.clockMonitor.strikes = 0;
+          }
+          return;
+        }
+
+        if (this.usingFallbackHtmlAudio && this.fallbackAudioEl && !this.fallbackAudioEl.paused) {
+          const curMedia = this.fallbackAudioEl.currentTime;
+          const mediaElapsed = curMedia - this.clockMonitor.ctxSec;
+          this.clockMonitor.wallMs = now;
+          this.clockMonitor.ctxSec = curMedia;
+          const ratio = (mediaElapsed / wallElapsed) / this.playbackRate;
+          if (ratio < 0.92 || ratio > 1.08) {
+            this.clockMonitor.strikes++;
+            if (this.clockMonitor.strikes >= 2 && now - this.clockMonitor.lastRecoverAt > 8000) {
+              this.clockMonitor.lastRecoverAt = now;
+              this.clockMonitor.strikes = 0;
+              this.hardReset({
+                autoResume: true,
+                reason: `再生速度のズレを自動修復`
+              });
+            }
+          } else {
+            this.clockMonitor.strikes = 0;
+          }
+        }
+      }
+
+      _stopScheduledNodes() {
+        this.playSessionId++;
+        for (const c of this.activeChunks) {
+          c.node.onended = null;
+          try { c.node.stop(); } catch (e) {}
+          try { c.node.disconnect(); } catch (e) {}
+        }
+        this.activeChunks = [];
+        this.stretcher = null;
+        this.isPlaying = false;
+      }
+
+      _safeCloseCtx(ctx) {
+        if (ctx && ctx.state !== "closed") {
+          try { ctx.close().catch(() => {}); } catch (e) {}
+        }
+      }
+
+      _closeAudioContext() {
+        const ctx = this.audioCtx;
+        this.audioCtx = null;
+        this._safeCloseCtx(ctx);
+      }
+
+      _teardownActivePlayback() {
+        clearTimeout(this.preloadTimer);
+        this._stopUiLoop();
+        this._stopScheduledNodes();
+        this._closeAudioContext();
+      }
+
+      async _ensureDecodedPcm(ch, rawArrayBuffer, ctx) {
+        const ver = ch.audio_version || String(ch.duration_ms || "");
+        if (
+          this.decodedCache &&
+          this.decodedCache.chapterId === ch.id &&
+          this.decodedCache.version === ver &&
+          this.decodedCache.sampleRate === ctx.sampleRate
+        ) {
+          return this.decodedCache;
+        }
+
+        const clonedBuffer = rawArrayBuffer.slice(0);
+        const audioBuffer = await ctx.decodeAudioData(clonedBuffer);
+        let monoPcm;
+        if (audioBuffer.numberOfChannels === 1) {
+          monoPcm = new Float32Array(audioBuffer.getChannelData(0));
+        } else {
+          const ch0 = audioBuffer.getChannelData(0);
+          const ch1 = audioBuffer.getChannelData(1);
+          monoPcm = new Float32Array(audioBuffer.length);
+          for (let i = 0; i < audioBuffer.length; i++) {
+            monoPcm[i] = (ch0[i] + ch1[i]) * 0.5;
+          }
+        }
+
+        this.decodedCache = {
+          chapterId: ch.id,
+          version: ver,
+          sampleRate: ctx.sampleRate,
+          pcm: monoPcm,
+          durationSec: audioBuffer.duration
+        };
+        return this.decodedCache;
+      }
+
+      _storeRawCache(chapterId, version, arrayBuffer) {
+        if (this.rawBufferCache.has(chapterId)) {
+          this.rawBufferCache.delete(chapterId);
+        }
+        this.rawBufferCache.set(chapterId, { version, arrayBuffer });
+        while (this.rawBufferCache.size > 2) {
+          const oldestKey = this.rawBufferCache.keys().next().value;
+          this.rawBufferCache.delete(oldestKey);
+        }
+      }
+
+      async _loadRawArrayBuffer(ch) {
+        const ver = ch.audio_version || String(ch.duration_ms || "1");
+        const cached = this.rawBufferCache.get(ch.id);
+        if (cached && cached.version === ver) {
+          return cached.arrayBuffer;
+        }
+
+        if (this.inFlightRawLoads.has(ch.id)) {
+          return this.inFlightRawLoads.get(ch.id);
+        }
+
+        const promise = (async () => {
+          const isFileProto = window.location.protocol === "file:";
+          if (!isFileProto && ch.audio_file) {
+            try {
+              const url = `${ch.audio_file}?v=${encodeURIComponent(ver)}`;
+              const res = await fetch(url);
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              const buf = await res.arrayBuffer();
+              if (buf && buf.byteLength > 0) {
+                this._storeRawCache(ch.id, ver, buf);
+                return buf;
+              }
+            } catch (fetchErr) {
+              console.warn("[AudiobookEngine] HTTP fetch 失敗、JSバンドル読込を試行します:", fetchErr);
+            }
+          }
+
+          const buf = await this._loadViaAudioJsScript(ch);
+          this._storeRawCache(ch.id, ver, buf);
+          return buf;
+        })();
+
+        this.inFlightRawLoads.set(ch.id, promise);
+        try {
+          return await promise;
+        } finally {
+          this.inFlightRawLoads.delete(ch.id);
+        }
+      }
+
+      _loadViaAudioJsScript(ch) {
+        return new Promise((resolve, reject) => {
+          const jsPath = ch.audio_js_file || `data/audio_js/${ch.id}.js`;
+          const ver = ch.audio_version || "";
+          const script = document.createElement("script");
+          script.async = true;
+          script.src = window.location.protocol === "file:" || !ver
+            ? jsPath
+            : `${jsPath}?v=${encodeURIComponent(ver)}`;
+
+          script.onload = () => {
+            script.remove();
+            const map = window.__AUDIOBOOK_AUDIO_B64__;
+            const b64 = map ? map[ch.id] : null;
+            if (map && Object.prototype.hasOwnProperty.call(map, ch.id)) {
+              delete map[ch.id];
+            }
+            if (!b64) {
+              reject(new Error(`Audio JS payload empty: ${ch.id}`));
+              return;
+            }
+            try {
+              resolve(AudiobookAudioEngine.base64ToArrayBuffer(b64));
+            } catch (err) {
+              reject(err);
+            }
+          };
+
+          script.onerror = () => {
+            script.remove();
+            reject(new Error(`Failed to load script: ${jsPath}`));
+          };
+
+          document.head.appendChild(script);
+        });
+      }
+
+      static base64ToArrayBuffer(b64) {
+        if (typeof Uint8Array.fromBase64 === "function") {
+          return Uint8Array.fromBase64(b64).buffer;
+        }
+        const binary = atob(b64);
+        const len = binary.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes.buffer;
+      }
+
+      _applyFallbackPitchAndRate(el, rate) {
+        if ("preservesPitch" in el) el.preservesPitch = true;
+        if ("webkitPreservesPitch" in el) el.webkitPreservesPitch = true;
+        if ("mozPreservesPitch" in el) el.mozPreservesPitch = true;
+        el.defaultPlaybackRate = rate;
+        el.playbackRate = rate;
+      }
+
+      _teardownFallbackAudio() {
+        if (this.fallbackAudioEl) {
+          const el = this.fallbackAudioEl;
+          this.fallbackAudioEl = null;
+          el.onended = null;
+          el.onloadedmetadata = null;
+          el.onerror = null;
+          try { el.pause(); } catch (e) {}
+          el.removeAttribute("src");
+          try { el.load(); } catch (e) {}
+          el.remove();
+        }
+        if (this.fallbackBlobUrl) {
+          URL.revokeObjectURL(this.fallbackBlobUrl);
+          this.fallbackBlobUrl = null;
+        }
+      }
+
+      async _playViaFallbackHtmlAudio(ch, seq, offsetSec) {
+        this._teardownActivePlayback();
+        this._teardownFallbackAudio();
+        this.usingFallbackHtmlAudio = true;
+
+        const el = document.createElement("audio");
+        el.preload = "auto";
+        document.getElementById("fallbackAudioContainer").appendChild(el);
+        this.fallbackAudioEl = el;
+
+        let srcUrl = ch.audio_file;
+        try {
+          const rawBuf = await this._loadRawArrayBuffer(ch);
+          if (seq !== this.chapterSeq || !this.wantPlaying) {
+            this._teardownFallbackAudio();
+            return;
+          }
+          const blob = new Blob([rawBuf], { type: "audio/mpeg" });
+          this.fallbackBlobUrl = URL.createObjectURL(blob);
+          srcUrl = this.fallbackBlobUrl;
+        } catch (e) {
+          const ver = ch.audio_version || ch.duration_ms || "1";
+          srcUrl = window.location.protocol === "file:" ? ch.audio_file : `${ch.audio_file}?v=${ver}`;
+        }
+
+        el.src = srcUrl;
+        this._applyFallbackPitchAndRate(el, this.playbackRate);
+
+        el.onloadedmetadata = () => {
+          if (this.fallbackAudioEl !== el) return;
+          if (Number.isFinite(el.duration) && el.duration > 0) {
+            this.durationSec = el.duration;
+            this.cb.onDurationChange?.(this.durationSec);
+          }
+          if (offsetSec > 0) {
+            try { el.currentTime = offsetSec; } catch (e) {}
+          }
+          this._applyFallbackPitchAndRate(el, this.playbackRate);
+        };
+
+        el.onended = () => {
+          if (this.fallbackAudioEl !== el) return;
+          this.wantPlaying = false;
+          this.isPlaying = false;
+          this._teardownFallbackAudio();
+          this._stopUiLoop();
+          this.cb.onPlayStateChange?.(false);
+          this.cb.onEnded?.();
+        };
+
+        try {
+          await el.play();
+          this.isPlaying = true;
+          this._resetClockMonitor();
+          this._startUiLoop();
+        } catch (err) {
+          this.wantPlaying = false;
+          this.isPlaying = false;
+          this.cb.onPlayStateChange?.(false);
+        }
+      }
+    }
+
     let bookManifest = null;
     let coverChapter = null; // 作品タイトル読み上げ用チャプター (00_cover)
     let episodesList = []; // エピソード単位にグルーピングされた目次リスト
@@ -312,8 +1228,10 @@
     let autoScrollEnabled = true;
     let currentSectionIndex = -1;
     let currentPlaybackRate = 1.2;
+    let lastRateToastAt = 0;
+    let isScrubbingSeek = false;
+    let scrubSeekTimer = null;
 
-    const audio = document.getElementById("audioElement");
     const playPauseBtn = document.getElementById("playPauseBtn");
     const audioProgress = document.getElementById("audioProgress");
     const currentTimeDisplay = document.getElementById("currentTimeDisplay");
@@ -321,6 +1239,31 @@
     const speedDisplay = document.getElementById("speedDisplay");
     const tocSidebar = document.getElementById("tocSidebar");
     const tocBackdrop = document.getElementById("tocBackdrop");
+
+    const player = new AudiobookAudioEngine({
+      onPlayStateChange: (playing) => {
+        playPauseBtn.textContent = playing ? "⏸" : "▶";
+        updateMediaSessionPlaybackState(playing ? "playing" : "paused");
+        updateMediaSessionPosition();
+      },
+      onDurationChange: (durSec) => {
+        totalTimeDisplay.textContent = formatTime(durSec || 0);
+        updateMediaSessionPosition();
+      },
+      onTimeUpdate: (curSec, durSec) => {
+        onPlayerTimeUpdate(curSec, durSec);
+      },
+      onEnded: () => {
+        onAudioEnded();
+      },
+      onDiag: (msg) => {
+        showAudioDiag(msg);
+      },
+      onRequestPreloadNext: () => {
+        const nextCh = resolveNextChapter();
+        if (nextCh) player.preloadChapter(nextCh);
+      }
+    });
 
     async function init() {
       if (window.location.protocol.startsWith("http")) {
@@ -333,13 +1276,12 @@
       await loadBookManifest();
     }
 
-    // 古い Service Worker キャッシュを強制クリア
     async function clearOldCaches() {
       if ("caches" in window) {
         try {
           const keys = await caches.keys();
           for (const key of keys) {
-            if (key !== "audiobook-v4") {
+            if (key !== "audiobook-v5") {
               await caches.delete(key);
             }
           }
@@ -361,24 +1303,34 @@
 
     function setupEventListeners() {
       playPauseBtn.addEventListener("click", togglePlay);
-      audio.addEventListener("play", () => {
-        playPauseBtn.textContent = "⏸";
-        updateMediaSessionPlaybackState("playing");
-      });
-      audio.addEventListener("pause", () => {
-        playPauseBtn.textContent = "▶";
-        updateMediaSessionPlaybackState("paused");
-      });
-      audio.addEventListener("timeupdate", onTimeUpdate);
-      audio.addEventListener("loadedmetadata", onMetadataLoaded);
-      audio.addEventListener("ended", onAudioEnded);
 
-      audioProgress.addEventListener("input", (e) => {
-        const pct = parseFloat(e.target.value) / 100;
-        if (audio.duration) {
-          audio.currentTime = pct * audio.duration;
-        }
+      audioProgress.addEventListener("pointerdown", () => {
+        isScrubbingSeek = true;
       });
+      audioProgress.addEventListener("input", (e) => {
+        const dur = player.duration;
+        if (!dur) return;
+        const targetSec = (parseFloat(e.target.value) / 100) * dur;
+        currentTimeDisplay.textContent = formatTime(targetSec);
+        syncHighlightAtMs(Math.round(targetSec * 1000), false);
+        clearTimeout(scrubSeekTimer);
+        scrubSeekTimer = setTimeout(() => {
+          player.seekTo(targetSec);
+        }, 70);
+      });
+      const finishScrub = () => {
+        if (!isScrubbingSeek) return;
+        isScrubbingSeek = false;
+        clearTimeout(scrubSeekTimer);
+        const dur = player.duration;
+        if (dur) {
+          const targetSec = (parseFloat(audioProgress.value) / 100) * dur;
+          player.seekTo(targetSec);
+          updateMediaSessionPosition();
+        }
+      };
+      audioProgress.addEventListener("pointerup", finishScrub);
+      audioProgress.addEventListener("change", finishScrub);
 
       // 再生速度アップ・ダウン (0.5x 〜 2.5x, 0.1刻み)
       document.getElementById("speedUpBtn").addEventListener("click", () => {
@@ -386,6 +1338,11 @@
       });
       document.getElementById("speedDownBtn").addEventListener("click", () => {
         setSpeed(Math.max(0.5, currentPlaybackRate - 0.1));
+      });
+
+      // 音声エンジン強制再初期化ボタン
+      document.getElementById("audioResetBtn").addEventListener("click", () => {
+        player.hardReset({ forceRedecode: true });
       });
 
       // 目次トグル
@@ -407,12 +1364,40 @@
         const ind = document.getElementById("autoScrollIndicator");
         ind.className = autoScrollEnabled ? "w-2 h-2 rounded-full bg-emerald-500" : "w-2 h-2 rounded-full bg-zinc-500";
       });
+
+      const toast = document.getElementById("audioDiagToast");
+      if (toast) {
+        toast.addEventListener("click", () => toast.classList.add("hidden"));
+      }
+    }
+
+    function normalizePlaybackRate(spd) {
+      const n = Number(spd);
+      if (!Number.isFinite(n)) return 1.2;
+      const clamped = Math.min(2.5, Math.max(0.5, n));
+      return Math.round(clamped * 10) / 10;
+    }
+
+    function showAudioDiag(message) {
+      const now = Date.now();
+      console.info(`[Audiobook AudioEngine] ${message}`);
+      const toast = document.getElementById("audioDiagToast");
+      if (!toast) return;
+      if (now - lastRateToastAt < 800) return;
+      lastRateToastAt = now;
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(toast._hideTimer);
+      toast._hideTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 4500);
     }
 
     function setSpeed(spd) {
-      currentPlaybackRate = Math.round(spd * 10) / 10;
-      audio.playbackRate = currentPlaybackRate;
+      currentPlaybackRate = normalizePlaybackRate(spd);
+      player.setPlaybackRate(currentPlaybackRate);
       speedDisplay.textContent = `${currentPlaybackRate.toFixed(1)}x`;
+      updateMediaSessionPosition();
     }
 
     function toggleToc() {
@@ -431,15 +1416,12 @@
       }
     }
 
-    let pendingSeekTime = null;
-
     async function loadBookManifest() {
       try {
         if (window.location.protocol === "file:" && window.__AUDIOBOOK_BUNDLE__?.book) {
           bookManifest = window.__AUDIOBOOK_BUNDLE__.book;
         } else {
-          // キャッシュバスター付きで最新の book.json を取得
-          const res = await fetch(`book.json?t=${Date.now()}`, { cache: "no-store" });
+          const res = await fetch("book.json", { cache: "no-cache" });
           bookManifest = await res.json();
         }
       } catch (err) {
@@ -460,7 +1442,6 @@
         coverChapter = allChapters.find((ch) => ch.id === "00_cover") || null;
         episodesList = groupEpisodes(allChapters.filter((ch) => ch.id !== "00_cover"));
         renderToc();
-        // 初期表示は「表紙ビュー」を表示
         showCoverView();
       }
     }
@@ -510,7 +1491,6 @@
       const list = document.getElementById("tocList");
       list.innerHTML = "";
 
-      // 1. 表紙アイテム（目次の時間表示は作品全体の合計再生時間）
       const coverBtn = document.createElement("button");
       const isCoverActive = currentEpisode === null;
       const totalBookDurationMs =
@@ -538,7 +1518,6 @@
 
       if (!episodesList.length) return;
 
-      // 2. エピソード＆チャプター一覧
       episodesList.forEach((ep) => {
         const isEpActive = currentEpisode && currentEpisode.epId === ep.epId;
         const isSingleUnit = ep.chapters.length === 1 && !ep.chapters[0].chTitle;
@@ -563,7 +1542,6 @@
           return;
         }
 
-        // 複数章があるエピソード：各話タイトル自体をクリック可能に
         const epBtn = document.createElement("button");
         epBtn.id = `toc_ep_${ep.epId}`;
         epBtn.className = `w-full text-left px-2.5 py-2 rounded-lg transition flex items-center justify-between border-t border-black/10 dark:border-white/10 mt-2 pt-2.5 ${
@@ -579,7 +1557,6 @@
         });
         list.appendChild(epBtn);
 
-        // 配下の各章ボタン
         ep.chapters.forEach((ch, chIdx) => {
           const isActive = currentChapter && currentChapter.id === ch.id;
           const btn = document.createElement("button");
@@ -608,21 +1585,14 @@
       currentChapterIndexInEpisode = -1;
       currentChapterData = null;
       currentSectionIndex = -1;
-      pendingSeekTime = null;
-      audio.pause();
       document.getElementById("currentChapterTitle").textContent = "表紙";
       renderToc();
 
       if (coverChapter) {
-        audio.src = window.location.protocol === "file:" ? coverChapter.audio_file : `${coverChapter.audio_file}?t=${Date.now()}`;
-        audio.load();
-        audio.playbackRate = currentPlaybackRate;
-        playPauseBtn.textContent = "▶";
+        player.selectChapter(coverChapter, { seekSec: 0, autoPlay: false });
         updateMediaSessionMetadata(coverChapter);
       } else {
-        audio.removeAttribute("src");
-        audio.load();
-        playPauseBtn.textContent = "▶";
+        player.unload();
         currentTimeDisplay.textContent = "00:00";
         totalTimeDisplay.textContent = "00:00";
         audioProgress.value = 0;
@@ -652,8 +1622,8 @@
 
       if (coverChapter) {
         const playCover = () => {
-          audio.currentTime = 0;
-          audio.play().catch(() => {});
+          player.seekTo(0);
+          player.play();
         };
         document.getElementById("coverTitleHeading").addEventListener("click", playCover);
         document.getElementById("startFirstChapterBtn").addEventListener("click", playCover);
@@ -671,7 +1641,8 @@
         if (isFileProtocol && window.__AUDIOBOOK_BUNDLE__?.chapters?.[ch.id]) {
           return window.__AUDIOBOOK_BUNDLE__.chapters[ch.id];
         }
-        const res = await fetch(`${ch.data_file}?t=${Date.now()}`, { cache: "no-store" });
+        const ver = ch.audio_version || ch.duration_ms || "1";
+        const res = await fetch(`${ch.data_file}?v=${encodeURIComponent(ver)}`);
         return await res.json();
       } catch (err) {
         if (window.__AUDIOBOOK_BUNDLE__?.chapters?.[ch.id]) {
@@ -721,6 +1692,7 @@
 
       const ch = currentEpisode.chapters[chapterIdx];
       const isSameChapter = currentChapter && currentChapter.id === ch.id;
+      const targetSeek = (options.seekSec !== undefined && options.seekSec !== null) ? options.seekSec : 0;
 
       if (!isSameChapter) {
         updateActiveSection(-1);
@@ -731,23 +1703,19 @@
 
         document.getElementById("currentChapterTitle").textContent = ch.title;
         renderToc();
-
-        audio.src = window.location.protocol === "file:" ? ch.audio_file : `${ch.audio_file}?t=${Date.now()}`;
-        audio.load();
-        audio.playbackRate = currentPlaybackRate;
-        playPauseBtn.textContent = "▶";
         updateMediaSessionMetadata(ch);
-      }
 
-      if (options.seekSec !== undefined && options.seekSec !== null) {
-        if (audio.readyState >= 1) {
-          audio.currentTime = options.seekSec;
-          pendingSeekTime = null;
-        } else {
-          pendingSeekTime = options.seekSec;
+        player.selectChapter(ch, {
+          seekSec: targetSeek,
+          autoPlay: Boolean(options.autoPlay)
+        });
+      } else {
+        if (options.seekSec !== undefined && options.seekSec !== null) {
+          player.seekTo(options.seekSec);
         }
-      } else if (!isSameChapter) {
-        pendingSeekTime = null;
+        if (options.autoPlay && player.paused) {
+          player.play();
+        }
       }
 
       if (options.scrollToTop) {
@@ -760,14 +1728,13 @@
           if (currentChapter?.id !== targetChapterId) return;
           scrollToChapterAnchor(targetChapterId, instant);
 
-          // 挿絵などの画像が未読み込みの場合、読み込み完了によるレイアウトシフト後に位置を補正
           if (options.isNewEpisode) {
             const pendingImgs = Array.from(document.querySelectorAll("#readerContainer img")).filter(
               (img) => !img.complete
             );
             pendingImgs.forEach((img) => {
               const resync = () => {
-                if (currentChapter?.id === targetChapterId && audio.paused) {
+                if (currentChapter?.id === targetChapterId && player.paused) {
                   requestAnimationFrame(() => scrollToChapterAnchor(targetChapterId, true));
                 }
               };
@@ -776,10 +1743,6 @@
             });
           }
         });
-      }
-
-      if (options.autoPlay) {
-        audio.play().catch(() => {});
       }
     }
 
@@ -807,7 +1770,6 @@
         return imgWrap;
       }
 
-      // 既存データ等で第1章の先頭に h2 が含まれない場合は、各話タイトルを静的見出しとして表示
       if (!hasH2InFirstChapter) {
         const epTitleEl = document.createElement("h2");
         epTitleEl.className = "font-bold text-xl sm:text-2xl mt-2 mb-4 border-b pb-2 font-gothic";
@@ -820,7 +1782,6 @@
         }
       }
 
-      // エピソード内の全章を順番に描画
       ep.chapters.forEach((ch, chIdx) => {
         const chData = currentEpisodeChaptersData[ch.id];
         if (!chData || !chData.sections) return;
@@ -874,7 +1835,6 @@
 
           container.appendChild(el);
 
-          // h2 が含まれるデータの場合は、その直下に挿絵を配置
           if (!illustrationInserted && illustration && chIdx === 0 && sec.type === "h2") {
             container.appendChild(createIllustrationElement(illustration));
             illustrationInserted = true;
@@ -895,9 +1855,9 @@
       if (!currentChapter || currentChapter.id !== targetCh.id) {
         switchActiveChapterInEpisode(chIdx, { autoPlay: true, seekSec: targetSecTime });
       } else {
-        audio.currentTime = targetSecTime;
-        if (audio.paused) {
-          audio.play();
+        player.seekTo(targetSecTime);
+        if (player.paused) {
+          player.play();
         }
       }
     }
@@ -905,10 +1865,10 @@
     function togglePlay() {
       if (!currentEpisode) {
         if (coverChapter) {
-          if (audio.paused) {
-            audio.play().catch(() => {});
+          if (player.paused) {
+            player.play();
           } else {
-            audio.pause();
+            player.pause();
           }
           return;
         }
@@ -917,25 +1877,31 @@
           return;
         }
       }
-      if (audio.paused) {
-        audio.play();
+      if (player.paused) {
+        player.play();
       } else {
-        audio.pause();
+        player.pause();
       }
     }
 
     function seekRelative(sec) {
-      audio.currentTime = Math.max(0, Math.min(audio.duration || 0, audio.currentTime + sec));
+      const target = Math.max(0, Math.min(player.duration || 0, player.currentTime + sec));
+      player.seekTo(target);
+      updateMediaSessionPosition();
     }
 
-    function onTimeUpdate() {
-      const currentMs = Math.round(audio.currentTime * 1000);
-      currentTimeDisplay.textContent = formatTime(audio.currentTime);
-
-      if (audio.duration) {
-        audioProgress.value = (audio.currentTime / audio.duration) * 100;
+    function onPlayerTimeUpdate(curSec, durSec) {
+      if (isScrubbingSeek) return;
+      currentTimeDisplay.textContent = formatTime(curSec);
+      if (durSec > 0) {
+        audioProgress.value = Math.min(100, Math.max(0, (curSec / durSec) * 100));
+      } else {
+        audioProgress.value = 0;
       }
+      syncHighlightAtMs(Math.round(curSec * 1000), !player.paused);
+    }
 
+    function syncHighlightAtMs(currentMs, allowScroll) {
       if (!currentChapterData || !currentChapterData.sections) return;
       const sections = currentChapterData.sections;
 
@@ -948,11 +1914,11 @@
       }
 
       if (activeIndex !== -1 && activeIndex !== currentSectionIndex) {
-        updateActiveSection(activeIndex);
+        updateActiveSection(activeIndex, allowScroll);
       }
     }
 
-    function updateActiveSection(idx) {
+    function updateActiveSection(idx, allowScroll = true) {
       if (currentSectionIndex !== -1 && currentChapter && currentChapterData?.sections?.[currentSectionIndex]) {
         const prevSec = currentChapterData.sections[currentSectionIndex];
         const prevEl = document.getElementById(`sec_${currentChapter.id}__${prevSec.id}`);
@@ -967,27 +1933,34 @@
         if (curEl) {
           curEl.classList.add("highlight-paragraph");
 
-          if (autoScrollEnabled && !audio.paused) {
+          if (allowScroll && autoScrollEnabled && !player.paused) {
             curEl.scrollIntoView({ behavior: "smooth", block: "center" });
           }
         }
       }
     }
 
-    function onMetadataLoaded() {
-      totalTimeDisplay.textContent = formatTime(audio.duration || 0);
-      if (pendingSeekTime !== null) {
-        audio.currentTime = pendingSeekTime;
-        pendingSeekTime = null;
+    function resolveNextChapter() {
+      if (!currentEpisode && currentChapter && currentChapter.id === "00_cover") {
+        return episodesList?.[0]?.chapters?.[0] || null;
       }
+      if (currentEpisode && currentChapterIndexInEpisode + 1 < currentEpisode.chapters.length) {
+        return currentEpisode.chapters[currentChapterIndexInEpisode + 1];
+      }
+      if (episodesList.length && currentEpisode) {
+        const epIdx = episodesList.findIndex((e) => e.epId === currentEpisode.epId);
+        if (epIdx !== -1 && epIdx + 1 < episodesList.length) {
+          return episodesList[epIdx + 1].chapters?.[0] || null;
+        }
+      }
+      return null;
     }
 
-    // 章の再生が終わったら次の章へ（話の最終章なら次の話へ）自動的に進む！
+    // 章の再生が終わったら次の章へ（話の最終章なら次の話へ）自動的に進む
     function onAudioEnded() {
       playPauseBtn.textContent = "▶";
       updateActiveSection(-1);
 
-      // 表紙ビュー（作品タイトル読み上げ）完了後は、最初のエピソードへ自動遷移
       if (!currentEpisode && currentChapter && currentChapter.id === "00_cover") {
         if (episodesList.length > 0) {
           loadEpisode(episodesList[0], 0, { autoPlay: true, scrollToTop: true });
@@ -1032,6 +2005,21 @@
     function updateMediaSessionPlaybackState(state) {
       if ("mediaSession" in navigator) {
         navigator.mediaSession.playbackState = state;
+      }
+    }
+
+    function updateMediaSessionPosition() {
+      if ("mediaSession" in navigator && typeof navigator.mediaSession.setPositionState === "function") {
+        const dur = player.duration;
+        if (dur > 0) {
+          try {
+            navigator.mediaSession.setPositionState({
+              duration: dur,
+              playbackRate: currentPlaybackRate,
+              position: Math.min(dur, Math.max(0, player.currentTime))
+            });
+          } catch (e) {}
+        }
       }
     }
 

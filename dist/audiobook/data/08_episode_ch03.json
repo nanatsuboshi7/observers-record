@@ -3,6 +3,8 @@
   "title": "身体の重力 - 第3章 指先の痙攣",
   "illustration": "data/images/story8.jpg",
   "audio_file": "data/08_episode_ch03.mp3",
+  "audio_js_file": "data/audio_js/08_episode_ch03.js",
+  "audio_version": "d69523078c",
   "duration_ms": 369576,
   "sections": [
     {

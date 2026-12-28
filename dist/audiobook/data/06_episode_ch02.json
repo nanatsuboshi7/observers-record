@@ -3,6 +3,8 @@
   "title": "何を学んだのか - 第2章 教えるということ",
   "illustration": "data/images/story6.jpg",
   "audio_file": "data/06_episode_ch02.mp3",
+  "audio_js_file": "data/audio_js/06_episode_ch02.js",
+  "audio_version": "906a901d8e",
   "duration_ms": 174024,
   "sections": [
     {

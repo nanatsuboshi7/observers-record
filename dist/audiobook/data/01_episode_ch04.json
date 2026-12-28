@@ -3,6 +3,8 @@
   "title": "AI炊飯器 - 第4章 鏡の向こうの熱",
   "illustration": "data/images/story1.jpg",
   "audio_file": "data/01_episode_ch04.mp3",
+  "audio_js_file": "data/audio_js/01_episode_ch04.js",
+  "audio_version": "549600b1ed",
   "duration_ms": 206436,
   "sections": [
     {

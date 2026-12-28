@@ -3,6 +3,8 @@
   "title": "AI炊飯器 - 第1章 整いすぎた正解",
   "illustration": "data/images/story1.jpg",
   "audio_file": "data/01_episode_ch01.mp3",
+  "audio_js_file": "data/audio_js/01_episode_ch01.js",
+  "audio_version": "4b9fd86779",
   "duration_ms": 346020,
   "sections": [
     {
