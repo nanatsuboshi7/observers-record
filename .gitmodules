@@ -1,0 +1,3 @@
+[submodule "novel-studio"]
+	path = novel-studio
+	url = https://github.com/nanatsuboshi7/novel-studio.git

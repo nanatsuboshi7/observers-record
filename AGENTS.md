@@ -13,8 +13,8 @@
 | `work/` | ネタ帳、プロット骨子、作業用ファイル（Git管理外） | **自由編集可** |
 | `src/` | 各エピソードの原稿正本（Markdown） | **指定された章のみ編集可** |
 | `latest/` | ビルド成果物（正規化・結合済み原稿） | **直接編集禁止**（必ずスクリプトで生成） |
-| `scripts/`（`scrpts/`） | ビルド・整形用 Python スクリプト | **保守・実行可** |
-| `tools/audiobook_studio/` | オーサリングWebUIツール（FastAPI） | **保守・機能拡張可** |
+| `novel-studio/` | 共通ビルド・オーディオブック製作エンジン（Git サブモジュール） | **直接編集禁止**（`novel-studio` リポジトリ側で保守） |
+| `studio_data/` | 作品固有の辞書・ボイス設定・音声状態・キャッシュ | **ツール経由で更新可** |
 | `dist/audiobook/` | 配布用オーディオブックアセット＆PWAリーダー | **直接編集禁止**（ツールからエクスポート生成） |
 
 - **絶対ルール**: `latest/` 配下のファイルを直接修正してはならない。修正は必ず `src/` 配下に対して行い、ビルドスクリプトを実行して反映させること。
@@ -109,12 +109,12 @@
 2. 修正理由（「描写の具体化」「テンポ改善」「観察者視点のブレの補正」「薄ら寒い余韻の付与」など）を簡潔に報告する。
 
 ### C. ビルド・成果物更新時
-1. 原稿の修正後、`python scripts/build.py`（または `python scrpts/build.py`）を実行して `latest/novel.md` を再生成する。
+1. 原稿の修正後、`python3 novel-studio/scripts/build.py` を実行して `latest/novel.md` を再生成する。
 2. 見出しの欠落やフォーマットの破綻がないか確認する。
 
 ### D. オーディオブック成果物の作成・更新時
-1. `./.venv/bin/python run_studio.py` でスタジオツールを起動。
+1. `./.venv/bin/python novel-studio/run_studio.py` でスタジオツールを起動。
 2. 対象エピソードを選択し、音声合成（Azure TTS / Edge-TTS / VOICEVOX / COEIROINK）を実行・校正。
-3. 読み間違いは辞書マネージャー（`tools/audiobook_studio/data/dictionary.json`）またはインライン編集で調整。
+3. 読み間違いは辞書マネージャー（`studio_data/dictionary.json`）またはインライン編集で調整。
 4. 「配布データ出力」を実行し、`dist/audiobook/` 配下に結合音声（mp3）、同期JSON、および目次（`book.json`）を生成。
 5. 「読者ビュー（`http://localhost:8000/reader/`）」で音声同期・目次・挿絵・再生速度コントロールの動作を確認する。

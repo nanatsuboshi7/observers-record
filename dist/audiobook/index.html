@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#18181b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="apple-touch-icon" href="data/images/cover.png">
+  <link rel="apple-touch-icon" href="data/images/cover.jpg">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap');
@@ -164,7 +164,7 @@
 
       <div class="leading-tight min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-3">
         <h1 class="text-xs sm:text-base font-gothic font-bold opacity-75 truncate max-w-[200px] sm:max-w-none shrink-0" id="bookTitleDisplay">
-          オムニバス短編集 〜 観察者の記録
+          Audiobook
         </h1>
         <span class="hidden sm:inline opacity-30 font-gothic shrink-0" aria-hidden="true">/</span>
         <p class="text-xs sm:text-lg font-bold truncate max-w-[220px] sm:max-w-none text-emerald-400" id="currentChapterTitle">
@@ -173,8 +173,14 @@
       </div>
     </div>
 
-    <!-- 表示設定ボタン -->
+    <!-- ポータルリンク＆表示設定ボタン -->
     <div class="flex items-center gap-2 shrink-0">
+      <a id="portalLink" href="#" class="hidden px-2.5 py-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition text-xs font-gothic font-medium items-center gap-1 opacity-80 hover:opacity-100" title="本棚へ戻る">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10.5L12 3l9 7.5M5 9.5V20h5v-6h4v6h5V9.5"></path>
+        </svg>
+        <span id="portalLinkLabel" class="hidden sm:inline">本棚</span>
+      </a>
       <button id="toggleSettingsBtn" class="p-2 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition text-sm font-gothic font-medium flex items-center gap-1" aria-label="表示設定">
         Aa
       </button>
@@ -321,9 +327,10 @@
         this.pcm = pcm;
         this.sampleRate = sampleRate;
         this.rate = rate;
+        // 32ms 窓 / 16ms ホップ（常に偶数サンプル保証 → 偶奇パリティ累積和が厳密成立）
         this.halfWin = Math.max(64, Math.round(sampleRate * 0.008) * 2);
         this.winSize = this.halfWin * 2;
-        this.searchRange = Math.round(sampleRate * 0.012);
+        this.searchRange = Math.round(sampleRate * 0.012); // ±12ms 探索窓（男性低音〜女性高音の基本周期を網羅）
         this.hann = new Float32Array(this.winSize);
         for (let i = 0; i < this.winSize; i++) {
           this.hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / this.winSize));
@@ -349,6 +356,7 @@
           return null;
         }
 
+        // 等速 (1.0x) 高速パス: WSOLA演算を完全にバイパスしてPCMを直接スライス供給
         if (Math.abs(this.rate - 1.0) < 0.005) {
           const want = Math.min(remOut, Math.max(this.halfWin, Math.round(durationSec * this.sampleRate)));
           const inStart = this.startSample + this.outGenerated;
@@ -447,6 +455,7 @@
                 const v = pcm[naturalIn + k];
                 energyA += v * v;
               }
+              // 無音区間は相関探索をスキップして確定位置をそのまま使用
               if (energyA > 1e-6) {
                 const spanLen = (maxS - minS) + H;
                 const prefix = spanLen + 2 <= this._cumEnergyBuf.length
@@ -521,14 +530,18 @@
 
     /**
      * Web Audio API ベースの高信頼オーディオブック再生エンジン
+     * - HTTP/HTTPS (GitHub Pages等) では fetch(.mp3) で一括 ArrayBuffer 取得
+     * - file:// 直接起動では data/audio_js/<id>.js をオンデマンド <script> 読込して ArrayBuffer 化
+     * - 一時停止→再開ごとにクリーンな新規 AudioContext を生成し、OS/CoreAudio のサンプルレート変化にも自動追従
+     * - ハードウェア出力クロックの減速・加速双方向ドリフトを監視し、異常時は自動ハード再構築
      */
     class AudiobookAudioEngine {
       constructor(callbacks = {}) {
         this.cb = callbacks;
         this.AudioCtxClass = window.AudioContext || window.webkitAudioContext || null;
-        this.rawBufferCache = new Map();
-        this.inFlightRawLoads = new Map();
-        this.decodedCache = null;
+        this.rawBufferCache = new Map(); // chapterId -> { version, arrayBuffer } (最大2章LRU)
+        this.inFlightRawLoads = new Map(); // chapterId -> Promise<ArrayBuffer>
+        this.decodedCache = null; // { chapterId, version, sampleRate, pcm, durationSec }
 
         this.currentChapter = null;
         this.chapterSeq = 0;
@@ -540,10 +553,12 @@
         this.isPlaying = false;
 
         this.audioCtx = null;
+        this.needsFreshCtxOnGesture = false;
         this.stretcher = null;
         this.activeChunks = [];
         this.nextScheduleCtxTime = 0;
 
+        // Web Audio 非対応または audio_js 欠落時のハードリセット対応 <audio> フォールバック
         this.usingFallbackHtmlAudio = false;
         this.fallbackAudioEl = null;
         this.fallbackBlobUrl = null;
@@ -611,10 +626,32 @@
         });
       }
 
+      _hasUserActivation() {
+        return Boolean(navigator.userActivation && navigator.userActivation.isActive);
+      }
+
+      async _resumeContextWithTimeout(ctx, timeoutMs = 800) {
+        if (!ctx) return false;
+        if (ctx.state === "running") return true;
+        if (ctx.state === "closed") return false;
+        let timer = null;
+        try {
+          const ok = await Promise.race([
+            ctx.resume().then(() => true).catch(() => false),
+            new Promise((resolve) => {
+              timer = setTimeout(() => resolve(false), timeoutMs);
+            })
+          ]);
+          return Boolean(ok && ctx.state === "running");
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
       unload() {
         this.chapterSeq++;
         this.wantPlaying = false;
-        this._teardownActivePlayback();
+        this._teardownActivePlayback({ closeContext: true });
         this._teardownFallbackAudio();
         this.currentChapter = null;
         this.currentMediaSec = 0;
@@ -625,8 +662,12 @@
       async selectChapter(ch, { seekSec = 0, autoPlay = false } = {}) {
         const seq = ++this.chapterSeq;
         this.wantPlaying = Boolean(autoPlay);
-        this._teardownActivePlayback();
-        this._teardownFallbackAudio();
+        // 章の自動遷移時はユーザー操作（User Activation）が存在しないため、
+        // すでにアンロック済みの AudioContext を閉じずに維持して自動再生ブロックを回避する
+        this._teardownActivePlayback({ closeContext: false });
+        if (!autoPlay) {
+          this._teardownFallbackAudio();
+        }
         this.usingFallbackHtmlAudio = false;
 
         this.currentChapter = ch;
@@ -634,13 +675,16 @@
         this.currentMediaSec = Math.max(0, seekSec || 0);
         this.cb.onDurationChange?.(this.durationSec);
         this.cb.onTimeUpdate?.(this.currentMediaSec, this.durationSec);
-        this.cb.onPlayStateChange?.(false);
+        if (!autoPlay) {
+          this.cb.onPlayStateChange?.(false);
+        }
 
         if (!ch) return;
 
         if (autoPlay) {
           await this.play();
-        } else {
+        } else if (seq === this.chapterSeq) {
+          // 再生待機中もバックグラウンドで対象章のバイナリだけ静かにキャッシュしておく
           this._loadRawArrayBuffer(ch).catch(() => {});
         }
       }
@@ -649,6 +693,7 @@
         if (!this.currentChapter) return;
         const ch = this.currentChapter;
         const seq = this.chapterSeq;
+        const hasGesture = this._hasUserActivation();
         this.wantPlaying = true;
         this.cb.onPlayStateChange?.(true);
 
@@ -661,27 +706,40 @@
           return;
         }
 
+        // 重要: ユーザークリック等の User Activation がある場合は await より前（同期処理中）に
+        // 新規 AudioContext を生成・resume してブラウザの自動再生ロックを確実に解除する。
+        // 一方、章終了後の自動連続再生時（hasGesture === false）は既存のアンロック済み AudioContext を再利用する。
+        let ctx = this.audioCtx;
+        if (!ctx || ctx.state === "closed" || (hasGesture && this.needsFreshCtxOnGesture)) {
+          this._closeAudioContext();
+          ctx = new this.AudioCtxClass({ latencyHint: "playback" });
+          this.audioCtx = ctx;
+          this.needsFreshCtxOnGesture = false;
+          if (ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+        } else if (ctx.state === "suspended" || ctx.state === "interrupted") {
+          ctx.resume().catch(() => {});
+        }
+
         try {
           const rawBuf = await this._loadRawArrayBuffer(ch);
-          if (seq !== this.chapterSeq || !this.wantPlaying) return;
+          if (seq !== this.chapterSeq || !this.wantPlaying || this.audioCtx !== ctx) return;
 
-          this._closeAudioContext();
-          const ctx = new this.AudioCtxClass({ latencyHint: "playback" });
-          this.audioCtx = ctx;
+          const running = await this._resumeContextWithTimeout(ctx, 900);
+          if (seq !== this.chapterSeq || !this.wantPlaying || this.audioCtx !== ctx) return;
 
-          if (ctx.state === "suspended") {
-            await ctx.resume();
-          }
-          if (seq !== this.chapterSeq || !this.wantPlaying || this.audioCtx !== ctx) {
-            this._safeCloseCtx(ctx);
+          if (!running) {
+            // 自動再生ポリシー等で AudioContext が起動できなかった場合はボタン表示を停止状態へ戻す
+            this.wantPlaying = false;
+            this.isPlaying = false;
+            this.cb.onPlayStateChange?.(false);
+            console.warn("[AudiobookEngine] AudioContext が suspended のため再生待機に戻しました");
             return;
           }
 
           const pcmEntry = await this._ensureDecodedPcm(ch, rawBuf, ctx);
-          if (seq !== this.chapterSeq || !this.wantPlaying || this.audioCtx !== ctx) {
-            this._safeCloseCtx(ctx);
-            return;
-          }
+          if (seq !== this.chapterSeq || !this.wantPlaying || this.audioCtx !== ctx) return;
 
           this.usingFallbackHtmlAudio = false;
           this.durationSec = pcmEntry.durationSec;
@@ -708,7 +766,13 @@
         if (this.usingFallbackHtmlAudio) {
           this._teardownFallbackAudio();
         } else {
-          this._teardownActivePlayback();
+          // AudioContext 自体は閉じずに suspend してアンロック権限を保持しつつ、
+          // 次回画面クリック再生時（User Activation あり）には新規 AudioContext へクリーン再構築するフラグを立てる
+          this._teardownActivePlayback({ closeContext: false });
+          this.needsFreshCtxOnGesture = true;
+          if (this.audioCtx && this.audioCtx.state === "running") {
+            try { this.audioCtx.suspend().catch(() => {}); } catch (e) {}
+          }
         }
         this.cb.onPlayStateChange?.(false);
         this.cb.onTimeUpdate?.(this.currentMediaSec, this.duration);
@@ -758,6 +822,7 @@
 
       async hardReset({ autoResume = null, forceRedecode = false, reason = "" } = {}) {
         const shouldResume = autoResume !== null ? Boolean(autoResume) : this.wantPlaying;
+        const hasGesture = this._hasUserActivation();
         const pos = this.currentTime;
         this.currentMediaSec = pos;
 
@@ -765,8 +830,35 @@
           this.decodedCache = null;
         }
 
-        this._teardownActivePlayback();
-        this._teardownFallbackAudio();
+        if (hasGesture || !shouldResume || !this.AudioCtxClass) {
+          // ユーザークリック（🔄ボタン等）時は AudioContext ごと完全破棄して新規生成させる
+          this._teardownActivePlayback({ closeContext: true });
+          this._teardownFallbackAudio();
+        } else {
+          // バックグラウンド自動修復時（User Activation なし）は、まず新規 AudioContext が running になるか試す。
+          // ブラウザが自動再生ポリシーでブロックした場合は既存のアンロック済み AudioContext を suspend/resume で再同期する。
+          this._teardownActivePlayback({ closeContext: false });
+          this._teardownFallbackAudio();
+          let probeCtx = null;
+          try {
+            probeCtx = new this.AudioCtxClass({ latencyHint: "playback" });
+            const ok = await this._resumeContextWithTimeout(probeCtx, 350);
+            if (ok) {
+              this._closeAudioContext();
+              this.audioCtx = probeCtx;
+              probeCtx = null;
+            } else {
+              this._safeCloseCtx(probeCtx);
+              probeCtx = null;
+              if (this.audioCtx && this.audioCtx.state === "running") {
+                try { await this.audioCtx.suspend(); } catch (e) {}
+                await this._resumeContextWithTimeout(this.audioCtx, 400);
+              }
+            }
+          } catch (e) {
+            if (probeCtx) this._safeCloseCtx(probeCtx);
+          }
+        }
 
         if (reason) {
           this.cb.onDiag?.(`${reason} — 音声パイプラインを再初期化しました`);
@@ -805,6 +897,7 @@
         this.isPlaying = true;
         this._resetClockMonitor();
 
+        // 初回チャンクは 3.5 秒分で即座に再生開始 (~10ms)、以降は 10 秒チャンクをダブルバッファリング
         this._pumpWebAudioChunks(sessionId, true);
         this._startUiLoop();
       }
@@ -823,6 +916,7 @@
 
           const node = ctx.createBufferSource();
           node.buffer = audioBuf;
+          // ブラウザ側のリサンプラ／タイムストレッチャを完全に無効化（常に等速 1.0 固定）
           node.playbackRate.value = 1.0;
           node.connect(ctx.destination);
 
@@ -867,7 +961,8 @@
         this.wantPlaying = false;
         this.isPlaying = false;
         this.currentMediaSec = this.durationSec;
-        this._teardownActivePlayback();
+        // 次章への自動遷移でそのまま使えるよう AudioContext は running のまま保持する
+        this._teardownActivePlayback({ closeContext: false });
         this.cb.onTimeUpdate?.(this.durationSec, this.durationSec);
         this.cb.onPlayStateChange?.(false);
         this.cb.onEnded?.();
@@ -905,6 +1000,7 @@
         const wallElapsed = (now - this.clockMonitor.wallMs) / 1000;
         if (wallElapsed < 1.2) return;
 
+        // OSスリープ等による大ジャンプ時は基準点のみリセット
         if (wallElapsed > 6.0) {
           this._resetClockMonitor();
           return;
@@ -921,6 +1017,7 @@
           this.clockMonitor.wallMs = now;
           this.clockMonitor.ctxSec = curCtxSec;
 
+          // AudioContext は常に 1.0x で動作するため、正常なハードウェアクロック比は常に 1.00
           const hwRatio = ctxElapsed / wallElapsed;
           if (hwRatio < 0.94 || hwRatio > 1.06) {
             this.clockMonitor.strikes++;
@@ -984,11 +1081,13 @@
         this._safeCloseCtx(ctx);
       }
 
-      _teardownActivePlayback() {
+      _teardownActivePlayback({ closeContext = false } = {}) {
         clearTimeout(this.preloadTimer);
         this._stopUiLoop();
         this._stopScheduledNodes();
-        this._closeAudioContext();
+        if (closeContext) {
+          this._closeAudioContext();
+        }
       }
 
       async _ensureDecodedPcm(ch, rawArrayBuffer, ctx) {
@@ -1002,6 +1101,7 @@
           return this.decodedCache;
         }
 
+        // decodeAudioData は ArrayBuffer を detach するため必ず slice(0) のコピーを渡す
         const clonedBuffer = rawArrayBuffer.slice(0);
         const audioBuffer = await ctx.decodeAudioData(clonedBuffer);
         let monoPcm;
@@ -1155,14 +1255,20 @@
       }
 
       async _playViaFallbackHtmlAudio(ch, seq, offsetSec) {
-        this._teardownActivePlayback();
-        this._teardownFallbackAudio();
+        this._teardownActivePlayback({ closeContext: false });
+        const reuseEl = !this._hasUserActivation() && this.fallbackAudioEl;
+        let el = this.fallbackAudioEl;
+        if (!reuseEl) {
+          this._teardownFallbackAudio();
+          el = document.createElement("audio");
+          el.preload = "auto";
+          document.getElementById("fallbackAudioContainer").appendChild(el);
+          this.fallbackAudioEl = el;
+        } else if (this.fallbackBlobUrl) {
+          URL.revokeObjectURL(this.fallbackBlobUrl);
+          this.fallbackBlobUrl = null;
+        }
         this.usingFallbackHtmlAudio = true;
-
-        const el = document.createElement("audio");
-        el.preload = "auto";
-        document.getElementById("fallbackAudioContainer").appendChild(el);
-        this.fallbackAudioEl = el;
 
         let srcUrl = ch.audio_file;
         try {
@@ -1318,7 +1424,7 @@
           player.seekTo(targetSec);
         }, 70);
       });
-      const finishScrub = () => {
+      const finishScrub = (e) => {
         if (!isScrubbingSeek) return;
         isScrubbingSeek = false;
         clearTimeout(scrubSeekTimer);
@@ -1437,7 +1543,19 @@
         if (!isNaN(defaultRate) && defaultRate >= 0.5 && defaultRate <= 2.5) {
           setSpeed(defaultRate);
         }
-        document.getElementById("bookTitleDisplay").textContent = bookManifest.title || "オムニバス短編集 〜 観察者の記録";
+        const resolvedTitle = bookManifest.title || "Audiobook";
+        document.title = resolvedTitle;
+        document.getElementById("bookTitleDisplay").textContent = resolvedTitle;
+        const portalLinkEl = document.getElementById("portalLink");
+        const portalLabelEl = document.getElementById("portalLinkLabel");
+        if (portalLinkEl && bookManifest.portal_url) {
+          portalLinkEl.href = bookManifest.portal_url;
+          if (portalLabelEl) {
+            portalLabelEl.textContent = bookManifest.portal_label || "本棚";
+          }
+          portalLinkEl.classList.remove("hidden");
+          portalLinkEl.classList.add("flex");
+        }
         const allChapters = bookManifest.chapters || [];
         coverChapter = allChapters.find((ch) => ch.id === "00_cover") || null;
         episodesList = groupEpisodes(allChapters.filter((ch) => ch.id !== "00_cover"));
@@ -1503,7 +1621,7 @@
         isCoverActive ? "bg-emerald-600/20 text-emerald-400 font-bold border border-emerald-500/30" : "hover:bg-black/10 dark:hover:bg-white/10 opacity-85"
       }`;
       coverBtn.innerHTML = `
-        <img src="data/images/cover.png" alt="表紙" class="w-8 h-10 object-cover rounded shadow-sm border border-white/10 shrink-0">
+        <img src="data/images/cover.jpg" alt="表紙" class="w-8 h-10 object-cover rounded shadow-sm border border-white/10 shrink-0">
         <div class="truncate flex-1 min-w-0">
           <div class="text-xs font-bold truncate">表紙</div>
           <div class="text-[10px] opacity-60">作品タイトル</div>
@@ -1600,11 +1718,11 @@
 
       const container = document.getElementById("readerContainer");
       const firstEpisode = episodesList?.[0];
-      const coverImageSrc = coverChapter?.illustration || "data/images/cover.png";
+      const coverImageSrc = coverChapter?.illustration || "data/images/cover.jpg";
 
       container.innerHTML = `
         <div class="flex flex-col items-center text-center py-4 space-y-6 select-none">
-          <h2 id="coverTitleHeading" class="text-xl sm:text-2xl font-bold font-gothic tracking-wide border-b pb-3 px-4 ${coverChapter ? "cursor-pointer hover:text-emerald-400 transition" : ""}">${escapeHtml(bookManifest?.title || "オムニバス短編集 〜 観察者の記録")}</h2>
+          <h2 id="coverTitleHeading" class="text-xl sm:text-2xl font-bold font-gothic tracking-wide border-b pb-3 px-4 ${coverChapter ? "cursor-pointer hover:text-emerald-400 transition" : ""}">${escapeHtml(bookManifest?.title || "Audiobook")}</h2>
 
           <div class="p-1.5 bg-black/10 dark:bg-white/5 rounded-2xl border border-black/10 dark:border-white/10 shadow-2xl max-w-sm w-full">
             <img src="${escapeHtml(coverImageSrc)}" alt="${escapeHtml(bookManifest?.title || "表紙")}" class="w-full rounded-xl object-contain mx-auto shadow">
@@ -1995,9 +2113,9 @@
       if ("mediaSession" in navigator) {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: ch.title,
-          artist: "観察者の記録",
+          artist: bookManifest?.artist || bookManifest?.short_title || bookManifest?.title || "Audiobook",
           album: bookManifest?.title || "オムニバス短編集",
-          artwork: [{ src: ch.illustration || "data/images/cover.png", sizes: "512x512", type: "image/png" }]
+          artwork: [{ src: ch.illustration || "data/images/cover.jpg", sizes: "512x512", type: "image/jpeg" }]
         });
       }
     }

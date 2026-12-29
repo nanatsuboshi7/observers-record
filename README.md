@@ -12,19 +12,19 @@ AIをテーマとしたオムニバス小説『オムニバス短編集 〜 観�
 flowchart LR
     A["1. 設定・メタデータ<br/>(docs/)"] --> B["2. アイデア・プロット<br/>(work/ ※Git管理外)"]
     B --> C["3. Markdown執筆<br/>(src/)"]
-    C --> D["4. 短編集ビルド<br/>(scripts/build.py)"]
+    C --> D["4. 短編集ビルド<br/>(novel-studio/scripts/build.py)"]
     D --> E["統合原稿<br/>(latest/novel.md)"]
-    C --> F["5. 音声一括更新<br/>(scripts/build_audiobook.py)"]
-    F --> G["6. Audiobook Studio<br/>(run_studio.py / 微調整)"]
+    C --> F["5. 音声一括更新<br/>(novel-studio/scripts/build_audiobook.py)"]
+    F --> G["6. Audiobook Studio<br/>(novel-studio/run_studio.py / 微調整)"]
     G --> H["7. 静的Webアプリ出力<br/>(dist/audiobook/)"]
 ```
 
 1. **設定資料・メタデータの定義（`docs/`）**: 登場人物、AIの役割・仕様、各話のテーママトリクスを管理します。
 2. **アイデアのストック（`work/`）**: プロット骨子、下書き、改稿案などを蓄積します（ローカル作業用・Git管理外）。
 3. **小説の執筆（`src/`）**: 各エピソードを Markdown 形式で執筆し、挿絵画像を `src/images/` に配置します。
-4. **オムニバス短編集の統合（`scripts/build.py`）**: `src/` 内の原稿と見出しレベルを自動整形して結合し、`latest/novel.md` を生成します。
-5. **音声データの一括生成・更新（`scripts/build_audiobook.py`）**: Markdown の記法区分に応じてボイスを自動割り当てし、変更・未生成ブロックの音声合成と `dist/audiobook/` の更新を一括実行します。
-6. **音声データの調整・校正（`run_studio.py`）**: ローカル Web スタジオ「Audiobook Studio」を起動し、読み方辞書の微調整や主人公以外の男性ボイスの切り替えを行います。
+4. **オムニバス短編集の統合（`novel-studio/scripts/build.py`）**: `src/` 内の原稿と見出しレベルを自動整形して結合し、`latest/novel.md` を生成します。
+5. **音声データの一括生成・更新（`novel-studio/scripts/build_audiobook.py`）**: Markdown の記法区分に応じてボイスを自動割り当てし、変更・未生成ブロックの音声合成と `dist/audiobook/` の更新を一括実行します。
+6. **音声データの調整・校正（`novel-studio/run_studio.py`）**: ローカル Web スタジオ「Audiobook Studio」を起動し、読み方辞書の微調整や主人公以外の男性ボイスの切り替えを行います。
 7. **配布用オーディオブックの出力（`dist/audiobook/`）**: 各章の結合音声（MP3）、ミリ秒単位の同期データ、および静的 HTML / PWA リーダーを出力します。
 
 ---
@@ -36,11 +36,10 @@ flowchart LR
 | `docs/` | 作品設定・メタデータ（登場人物・AI仕様・エピソード一覧） | `characters.md`, `ai_roles.md`, `episode_matrix.md` |
 | `work/` | ネタ帳・プロット・下書き案・作業ファイル | **Git管理外**（ローカル作業用） |
 | `src/` | 各エピソードの原稿正本（Markdown）および挿絵（`images/`） | 原稿の編集は必ずここに対して行う |
-| `scripts/` | ビルド・更新用スクリプト | `build.py`（統合原稿）、`build_audiobook.py`（音声一括更新） |
+| `novel-studio/` | 共通ビルド・オーディオブック製作エンジン（Git サブモジュール） | `scripts/build.py`, `scripts/build_audiobook.py`, `run_studio.py` |
+| `studio_data/` | 作品固有の辞書・ボイス設定・音声状態・キャッシュ | `dictionary.json`, `voice_presets.json`, `reader_config.json`, `project_state.json` |
 | `latest/` | ビルド成果物（`novel.md`, `images/`） | **直接編集禁止**（スクリプトで自動生成） |
-| `tools/audiobook_studio/` | オーディオブック制作スタジオ本体 | Python 標準ライブラリベースのローカルサーバー＆WebUI |
 | `dist/audiobook/` | 配布用オーディオブック（静的 HTML / PWA アプリ） | **直接編集禁止**（ツールからエクスポート生成） |
-| `run_studio.py` | Audiobook Studio の起動ランナー | デフォルトポート `8000` |
 | `AGENTS.md` | 作品の世界観・文体・執筆運用規約 | 執筆・編集時のガイドライン |
 
 ---
@@ -63,7 +62,7 @@ flowchart LR
 `src/` 配下の原稿を1つのオムニバス短編集（`latest/novel.md`）としてまとめます。
 
 ```bash
-./.venv/bin/python scripts/build.py
+./.venv/bin/python novel-studio/scripts/build.py
 ```
 
 - 各エピソードのトップ見出しをレベル2（`##`）に自動補正し、配下の見出しも相対シフトします（コードブロックや YAML Frontmatter は保護されます）。
@@ -73,7 +72,7 @@ flowchart LR
 
 ## 2. オーディオブック制作（Audiobook Studio）
 
-`src/` の Markdown 原稿をもとに、音声合成・読み方校正・配布データ出力を行うローカル Web ツールです。詳細は [tools/audiobook_studio/README.md](./tools/audiobook_studio/README.md) も参照してください。
+`src/` の Markdown 原稿をもとに、音声合成・読み方校正・配布データ出力を行うローカル Web ツールです。詳細は [novel-studio/README.md](./novel-studio/README.md) も参照してください。
 
 ### 主な機能
 - **章単位の自動分割**: `src/*.md` を `### 第X章` 単位で自動的に切り出します。
@@ -84,16 +83,16 @@ flowchart LR
   - **VOICEVOX**: ローカルキャラクターボイス（`localhost:50021` 等を自動検出）
   - **COEIROINK**: 感情表現豊かなローカルボイス（`localhost:50032` 等を自動検出）
 - **インライン試聴＆差分キャッシュ**: 段落ごとのピンポイント再生と、変更があった段落のみの高速な差分再生成に対応。
-- **読み間違い辞書・個別調整**: 全話共通の置換辞書（`tools/audiobook_studio/data/dictionary.json`）へのワンクリック登録や、原文 Markdown を汚さずに段落単位の読み上げテキストだけを調整する機能を備えています。
+- **読み間違い辞書・個別調整**: 全話共通の置換辞書（`studio_data/dictionary.json`）へのワンクリック登録や、原文 Markdown を汚さずに段落単位の読み上げテキストだけを調整する機能を備えています。
 - **段落ズレの自動補正**: 原稿の編集（段落の結合・分割・追加・削除）で連番ID（`sec_XXX`）がずれた場合でも、`build_audiobook.py` がテキスト照合によって既存の音声設定を正しい段落へ自動再配置します。
-- **リーダー設定ファイル**: `tools/audiobook_studio/data/reader_config.json` で読者ビューのデフォルト再生速度（`default_playback_rate`、初期値 `1.2`）を設定でき、ビルド時に `book.json` / `book_bundle.js` へ反映されます。
+- **リーダー設定ファイル**: `studio_data/reader_config.json` で読者ビューのデフォルト再生速度（`default_playback_rate`、初期値 `1.2`）を設定でき、ビルド時に `book.json` / `book_bundle.js` へ反映されます。
 
 ### 一括ビルド・アップデート（CLI）
 スタジオを起動する前に、文章区分に応じたデフォルトボイスで全章を一括生成し、`dist/audiobook/` までまとめて更新できます。
 
 ```bash
 # 未生成・変更のある段落のみを差分生成し、dist/audiobook/ を更新
-./.venv/bin/python scripts/build_audiobook.py
+./.venv/bin/python novel-studio/scripts/build_audiobook.py
 
 # 主なオプション:
 #   --dry-run        更新対象と割り当てボイスを事前確認
@@ -106,7 +105,7 @@ flowchart LR
 プロジェクトのルートディレクトリで以下を実行します（引数でポート番号の指定も可能です）。
 
 ```bash
-./.venv/bin/python run_studio.py
+./.venv/bin/python novel-studio/run_studio.py
 ```
 
 起動後、ブラウザで以下にアクセスします。
